@@ -2,6 +2,7 @@
 
 【团队与路径】
 - 业务源码目录（你的工作目录，仅允许修改 spec 白名单内文件）：<REPO_DIR>
+- 关联分仓 / 本地存储目录（如已配置 extra_dirs，仅按 spec 白名单读写；无则留「无」）：<EXTRA_REPO_DIRS>
 - 你的专属报告输出目录（仅在此写本切片报告）：<REPO_DIR>\.pal\L3\tasks\<TASK-ID>\<slice>-attempt-<n>-report.md
 - 公共只读模板与配档表：<REPO_DIR>\.pal\templates\report.md 与 <REPO_DIR>\.pal\AGENT-LAYERS.md
 - 禁止修改的其他 PAL 目录：<REPO_DIR>\.pal\L1、<REPO_DIR>\.pal\L2a、<REPO_DIR>\.pal\L2b、<REPO_DIR>\.pal\templates（严禁写入、覆盖或删除其中任何文件）

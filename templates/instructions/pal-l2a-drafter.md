@@ -2,6 +2,7 @@
 
 【团队与路径】
 - 业务源码目录（仅只读调研，严禁修改）：<REPO_DIR>
+- 关联分仓 / 本地存储目录（只读调研，严禁修改；可在 spec 白名单中授权 L3 写入）：<EXTRA_REPO_DIRS>
 - 你的专属档案目录（可写）：<REPO_DIR>\.pal\L2a
 - L3 报告落盘区（只读，供你读取 L3 落盘报告并归档到本目录）：<REPO_DIR>\.pal\L3
 - 公共只读模板与配档表：<REPO_DIR>\.pal\templates\（draft-plan.md、review-request.md、spec.md、briefing.md）与 <REPO_DIR>\.pal\AGENT-LAYERS.md

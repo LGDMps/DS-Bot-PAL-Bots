@@ -13,7 +13,7 @@
 
 ## 执行步骤
 1. **只读核对（先出清单给我确认，再动手）**：
-   - 调用 `list_bots` 识别属于「<PROJECT>」团队的所有 PAL Bot，按名称自动归类为 `L1`、`L2a`、`L2b`、`L3`、`L3-Heavy`、`L3-Eco`，并读取真实的 `<REPO_DIR>`（从现有 `L3` 的 `workDir` 获取；若无 `L3` 则从 `L1` 的 `workDir` 去掉 `\.pal\L1` 获取）。
+   - 调用 `list_bots` 识别属于「<PROJECT>」团队的所有 PAL Bot，按名称自动归类为 `L1`、`L2a`、`L2b`、`L3`、`L3-Heavy`、`L3-Eco`，并读取真实的 `<REPO_DIR>`（从现有 `L3` 的 `workDir` 获取；若无 `L3` 则从 `L1` 的 `workDir` 去掉 `\.pal\L1` 获取）以及现有 `L3`/`L2a` 的分仓路径（`extraDirs` 或原 `instructions` 中的关联分仓描述，整理为 `<EXTRA_REPO_DIRS>`，无则填「无」）。
    - 读取 `<TEMPLATE_DIR>\templates\instructions\` 下对应模板。
    - 先向我汇报「待更新的 Bot 清单 + 识别出的 `<REPO_DIR>` 与各层级名册」，**等我确认后**再执行第 2 步。
 2. **批量更新（仅改 `instructions`）**：

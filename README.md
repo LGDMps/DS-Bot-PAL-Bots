@@ -86,3 +86,4 @@ pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\your-repo" -Project
 - 批量刷新 `instructions`：[`prompts/03-chief-sync-instructions.md`](prompts/03-chief-sync-instructions.md)
 - 团队巡检 / 安全下线：[`prompts/04-chief-retire-or-audit.md`](prompts/04-chief-retire-or-audit.md)
 - **分时段模型排班（新增）**：[`prompts/05-chief-model-schedule.md`](prompts/05-chief-model-schedule.md)（按每天 5 个时段自动切换各 Bot 模型，错峰避开高峰与峰价）
+- **分仓 / 本地存储挂载（`extra_dirs`，新增）**：[`prompts/06-chief-extra-dirs.md`](prompts/06-chief-extra-dirs.md)（云端主仓与本地实验数据仓/跨机器仓分离时，为 `L3` 层批量追加/调整 `extra_dirs` 写权限并同步 `L2a` 只读路径感知）
