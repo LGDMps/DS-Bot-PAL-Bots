@@ -1,0 +1,86 @@
+# DS-Bot-PAL-Bots
+
+将 **PAL（Personal Agent Layers v0.2.0）** 的分层协作协议落成 **DS-Bot（v0.3.x）** 的角色指令模板、项目侧标准 `.pal/` 工作区、初始化脚本与 `Chief` 建队/排班 Prompt 集合。
+
+> 本仓库继承 [`personal-agent-layers`](../personal-agent-layers/framework/protocol/07-project-archive-layout.md) 定义的通用项目侧 `.pal/` 工作区规范；DS-Bot 平台机制映射与能力边界见 [`FRAMEWORK-BINDING.md`](FRAMEWORK-BINDING.md)。
+
+---
+
+## 一、角色体系与模板清单
+
+团队保持 DS-Bot 默认的 **`Chief` 为唯一 Main Bot**（仅负责建队、换模排班、变更与紧急叫停，不参与业务流转）；PAL 业务成员全部建为**普通公开 Bot**：
+
+| 模板文件 | 层级 / 角色 | `workDir` | 权限预设 | 核心定位 |
+|---|---|---|---|---|
+| [`templates/instructions/pal-l1-decision.md`](templates/instructions/pal-l1-decision.md) | `L1` · 决策 | `<REPO_DIR>\.pal\L1` | `Workspace` | 人类唯一日常主接口；维护章程与路线图、下发 `mandate`、审批 `Heavy`、内裁与归档简报 |
+| [`templates/instructions/pal-l2a-drafter.md`](templates/instructions/pal-l2a-drafter.md) | `L2a` · 主笔 | `<REPO_DIR>\.pal\L2a` | `Workspace` | 只读调研业务仓、起草草案、送审 `L2b`、定稿 `spec`、调度并验收 `L3`/`L3-Heavy`、归档长文 |
+| [`templates/instructions/pal-l2b-reviewer.md`](templates/instructions/pal-l2b-reviewer.md) | `L2b` · 审校 | `<REPO_DIR>\.pal\L2b` | `Workspace` | 独立审校 `L2a` 的自包含送审包；严禁读业务源码补证，严禁写 `spec` 或验收 `L3` |
+| [`templates/instructions/pal-l3-worker.md`](templates/instructions/pal-l3-worker.md) | `L3` · 执行 | `<REPO_DIR>` | `Workspace` | 按 `spec` 白名单施工、跑真实命令验证、写报告到 `.pal\L3\`；可按授权调用 `L3-Eco` |
+| [`templates/instructions/pal-l3-heavy.md`](templates/instructions/pal-l3-heavy.md) | `L3-Heavy` · 执行 | `<REPO_DIR>` | `Workspace` | 承接须 `L1` 书面预批的高复杂度 `spec`；可下放机械子步骤给 `L3-Eco` 并承担总责 |
+| [`templates/instructions/pal-l3-eco.md`](templates/instructions/pal-l3-eco.md) | `L3-Eco` · 执行 | `<REPO_DIR>` | `Workspace` | 执行层内部低成本本地组件；**只接受 `L3`/`L3-Heavy` 调用**，硬拒绝 `L2a`/`L1`/`L2b` 直派 |
+
+> 不设常驻 Watch Dog Bot；违规约束通过 `Workspace` 写边界、角色红线与 `L2a` 验收核查（`.pal/` 改动检查 + 源码 `git diff` 白名单核对）落实。
+
+---
+
+## 二、统一项目侧 `.pal/` 工作区（跨平台共用标准）
+
+无论团队运行在 `DS-Bot`、`Tobs` 还是其他 Bot 产品上，均在 `<REPO_DIR>\.pal\` 维护同一套标准工作区：
+
+```text
+<REPO_DIR>\                     ← 业务代码仓（仅 L3 / L3-Heavy / L3-Eco 可写）
+├── (业务源码...)
+└── .pal\                       ← 统一项目级 PAL 工作区（.git/info/exclude 排除，内部独立 git init）
+    ├── .gitignore              ← 忽略 AGENT-LAYERS.local.md、MODEL-SCHEDULE.local.md、*.local.md
+    ├── AGENT-LAYERS.md         ← 项目模型配档推荐表
+    ├── templates\              ← 只读标准模板与审校指南（7 类交接物模板 + gpt-defense-review.md）
+    ├── L1\                     ← L1 专属写区：charter.md / roadmap.md / tasks\<TASK-ID>\
+    ├── L2a\                    ← L2a 专属写区：_dispatch-<Bot>.md / tasks\<TASK-ID>\
+    ├── L2b\                    ← L2b 专属写区：review-log.md / rounds\<TASK-ID>-round-<n>.md
+    └── L3\                     ← L3 / L3-Heavy 专属报告写区：tasks\<TASK-ID>\<slice>-attempt-<n>-report.md
+```
+
+- **默认模式（Mode A）**：脚本自动将 `/.pal/` 写入业务仓 `.git/info/exclude` 并在 `.pal/` 内部 `git init`，业务仓完全纯净。
+- **历史旧仓保护（Mode B）**：若检测到业务仓曾提交过 `.pal/` 文件，脚本自动跳过嵌套 `git init` 并仅排除 `/.pal/{L1,L2a,L2b,L3}`，绝不覆盖既有 `AGENT-LAYERS.md` 与 `.gitignore`。
+
+---
+
+## 三、快速上手（4 步跑通）
+
+### Step 1：初始化项目 `.pal/` 工作区
+
+```powershell
+pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\your-repo" -ProjectName "<PROJECT>"
+```
+
+### Step 2：让 `Chief` 一键拉起团队
+
+打开 [`prompts/01-chief-bootstrap-team.md`](prompts/01-chief-bootstrap-team.md)，填好顶部的变量表（`<PROJECT>`、`<REPO_DIR>`、`<TEMPLATE_DIR>`、各层实例数与模型），整段发给 DS-Bot 里的 **`Chief`**。
+
+### Step 3：在 DS-Bot 界面人工核对两项设置
+
+1. **权限预设**：进入每个新建 Bot 的详情页，确认权限预设为 **`Workspace`**（严禁给 `L3` 开 `Full access`）。
+2. **模型与思考强度**：核对各 Bot 的模型和 `effort` 与预期一致。
+
+### Step 4：向 `<PROJECT>-L1` 下达首个任务
+
+直接打开 `<PROJECT>-L1` 的私聊窗口，给出目标与验收标准明确的小任务即可开始流转。
+
+---
+
+## 四、DS-Bot 运行关键机制与避坑
+
+1. **单 Bot 持久化模型**：`instructions` 永远注入系统提示词，不会被 Context Steward 分段压缩或记忆整理改掉；`MEMORY.md` 会被自动整理改写合并，**严禁把硬规程或模型表存进 `MEMORY.md`**。
+2. **`message_bot` 是嵌套调用树**：上游调 `message_bot` 派活后挂起等待回传；**下游绝对不能再调 `message_bot` 发回给上游**，直接把结果作为本轮最终回复输出即可自动送回。
+3. **只读外部目录禁切 `working_directory`**：`L1`/`L2a`/`L2b` 读业务源码或 `.pal\templates\` 时直接向 `read`/`glob`/`grep` 传绝对路径，**严禁调用 `working_directory`**。
+4. **云同步盘避坑**：DS-Bot 运行时数据目录必须留在本地非同步盘；**`.pal/` 目录禁止做成指向云同步盘的 Junction / 符号链接**（DSH `realpath()` 穿透到 `<REPO_DIR>` 之外会拒写 `.pal\L3\`）。
+
+---
+
+## 五、常用 `Chief` 运维 Prompt
+
+- 首次建队：[`prompts/01-chief-bootstrap-team.md`](prompts/01-chief-bootstrap-team.md)
+- 扩容加人：[`prompts/02-chief-scale-team.md`](prompts/02-chief-scale-team.md)
+- 批量刷新 `instructions`：[`prompts/03-chief-sync-instructions.md`](prompts/03-chief-sync-instructions.md)
+- 团队巡检 / 安全下线：[`prompts/04-chief-retire-or-audit.md`](prompts/04-chief-retire-or-audit.md)
+- **分时段模型排班（新增）**：[`prompts/05-chief-model-schedule.md`](prompts/05-chief-model-schedule.md)（按每天 5 个时段自动切换各 Bot 模型，错峰避开高峰与峰价）

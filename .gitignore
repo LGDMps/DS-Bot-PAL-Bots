@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+AGENT-LAYERS.local.md
+*.local.md
