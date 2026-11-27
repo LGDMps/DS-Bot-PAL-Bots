@@ -34,8 +34,8 @@
      - `L2a`：`role` = `主笔`，`work_dir` = `<REPO_DIR>\.pal\L2a`
      - `L2b`：`role` = `审校`，`work_dir` = `<REPO_DIR>\.pal\L2b`
      - `L3` / `L3-Heavy` / `L3-Eco`：`role` = `执行`，`work_dir` = `<REPO_DIR>`
-     - 全部传入 `section` = `<PROJECT>-PAL` 以及对应的 `model`、`effort` 和渲染后的 `instructions`。
+     - 全部传入 `section` = `<PROJECT>-PAL` 以及对应的 `model`、`effort` 和渲染后的 `instructions`（`create_bot` 不含 `extra_dirs` 参数；单仓 PAL 默认不额外挂载 `extra_dirs`，仅当明确需要让纯 API Bot 跨仓写入时再在创建后调用 `update_bot(..., extra_dirs: [...])`）。
 3. **收尾汇报**：
    - 输出建好的完整名册表（名称、role、model、effort、workDir、section）。
-   - 提醒我手动进入每个新建 Bot 的详情页确认权限预设为 **`Workspace`**（严禁 `Full access`）。
+   - 提醒我手动进入每个新建 Bot 的详情页确认权限预设为 **`Workspace`**（严禁 `Full access`），并可按需通过 Feature Packs（v0.3.10+）关闭 `L2b`/`L3-Eco` 用不到的 MCP/Skill 以节省上下文。
 ```

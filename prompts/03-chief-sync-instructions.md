@@ -18,6 +18,6 @@
    - 先向我汇报「待更新的 Bot 清单 + 识别出的 `<REPO_DIR>` 与各层级名册」，**等我确认后**再执行第 2 步。
 2. **批量更新（仅改 `instructions`）**：
    - 为每个 Bot 渲染对应模板的所有占位符后，调用 `update_bot` **仅传入 `bot` 和 `instructions`**。
-   - 严禁修改任何 Bot 的 `name`、`role`、`model`、`effort`、`work_dir`、`section` 或隐私设置。
+   - 严禁修改任何 Bot 的 `name`、`role`、`model`、`effort`、`work_dir`、`extra_dirs`、`section` 或隐私设置。
 3. **输出更新结果**：逐个报告更新成功/失败状态。
 ```

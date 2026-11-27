@@ -8,7 +8,7 @@
 
 ```markdown
 请对项目「<PROJECT>」的 PAL 团队做一次只读健康巡检（不要修改任何文件或 Bot 配置）：
-1. 调用 `list_bots`，列出「<PROJECT>」全部 PAL Bot 的当前状态（空闲 / 运行中 / 卡死）、模型、思考强度与 `workDir`，检查是否存在异常路径或配置漂移。
+1. 调用 `list_bots`，列出「<PROJECT>」全部 PAL Bot 的当前状态（空闲 / 运行中 / 卡死）、模型、思考强度、`workDir` 与 `extraDirs`，检查是否存在异常路径或配置漂移。
 2. 只读检查 `<REPO_DIR>\.pal\` 目录：
    - 核对 `.pal\L1\roadmap.md` 中处于 `doing` 状态的任务，对比 `.pal\L2a\tasks\`、`.pal\L2b\rounds\`、`.pal\L3\tasks\` 是否存在孤儿半成品或长期停滞任务；
    - 运行只读命令 `git -C "<REPO_DIR>\.pal" status --porcelain`（若为独立档案仓）与 `git -C "<REPO_DIR>" status --porcelain`，检查是否有未归档改动或越界文件。

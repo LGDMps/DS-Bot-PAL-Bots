@@ -23,7 +23,7 @@
    - 读取 `<TEMPLATE_DIR>\templates\instructions\` 对应模板，用**包含新成员在内的完整名册**渲染占位符，调用 `create_bot` 创建新实例（`work_dir` 按层级规则：`L2a` 用 `<REPO_DIR>\.pal\L2a`，`L3`/`L3-Heavy`/`L3-Eco` 用 `<REPO_DIR>`；不要设为 Main Bot，不要拉进群聊）。
 3. **增量同步现有成员的名册**：
    - 根据最新完整名册，对需要知晓新成员的现有 Bot（例如 `L1`、全部 `L2a`、`L2b`、以及当新增 `L3`/`L3-Heavy` 时同步更新全部 `L3-Eco` 的合法调用方清单，当新增 `L3-Eco` 时同步更新全部 `L3`/`L3-Heavy`）调用 `update_bot` **仅更新 `instructions`**。
-   - 绝对不要改动任何现有 Bot 的 `name`、`role`、`model`、`effort`、`work_dir`、`section` 或记忆。
+   - 绝对不要改动任何现有 Bot 的 `name`、`role`、`model`、`effort`、`work_dir`、`extra_dirs`、`section` 或记忆。
 4. **收尾汇报**：
    - 列出新增 Bot 清单与已更新 `instructions` 的现有 Bot 清单。
    - 提醒我手动到新增 Bot 的详情页将权限预设设为 **`Workspace`**。

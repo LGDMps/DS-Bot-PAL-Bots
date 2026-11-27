@@ -1,6 +1,6 @@
 # 给 `Chief` 的排班 Prompt：分时段自动切换 Bot 模型
 
-> 适用场景：不同模型服务各有错峰/低价时段，由 **`Chief`** 统一维护一份本地排班表（`MODEL-SCHEDULE.local.md`，被 `.gitignore` 忽略）并建立 **5 条每日定时任务**，到点自动比对并按需调用 `update_bot` 切换各 Bot 的 `model` 与 `effort`（不动 `instructions`、`workDir`、`role`、`section`）。
+> 适用场景：不同模型服务各有错峰/低价时段，由 **`Chief`** 统一维护一份本地排班表（`MODEL-SCHEDULE.local.md`，被 `.gitignore` 忽略）并建立 **5 条每日定时任务**，到点自动比对并按需调用 `update_bot` 切换各 Bot 的 `model` 与 `effort`（不动 `instructions`、`workDir`、`extra_dirs`、`role`、`section`）。
 
 ---
 
@@ -44,7 +44,7 @@
    - 每天 `18:00`：`pal-schedule-1800` → 对应时段 `18:00~23:00`
    - 每天 `23:00`：`pal-schedule-2300` → 对应时段 `23:00~次日08:00`
    每条定时任务的执行指令统一要求你：
-   > 读取 `<排班文件绝对路径>` 对应时段列，并调用 `list_bots` 核对现场模型与 effort；**仅对目标非 `-` 且与当前实际模型/effort 不同的 Bot** 调用 `update_bot(bot=..., model=..., effort=...)`（严禁改动 `instructions`、`work_dir`、`role`、`section`），最后用一行简要汇报本次切换结果（无变化则简短写「无需切换」）。
+   > 读取 `<排班文件绝对路径>` 对应时段列，并调用 `list_bots` 核对现场模型与 effort；**仅对目标非 `-` 且与当前实际模型/effort 不同的 Bot** 调用 `update_bot(bot=..., model=..., effort=...)`（严禁改动 `instructions`、`work_dir`、`extra_dirs`、`role`、`section`），最后用一行简要汇报本次切换结果（无变化则简短写「无需切换」）。
 4. **立即生效当前时段**：按当前本地时间所属时段，立刻执行一次核对与按需切换，并将最终排班表路径、5 条定时任务状态与本次切换结果汇报给我。
 ```
 
@@ -53,4 +53,4 @@
 ## 日常微调 / 暂停排班（短指令）
 
 - **只改某个 Bot 的某个时段配置**：直接修改 `MODEL-SCHEDULE.local.md`（或让 `Chief` 改该文件），5 条定时任务会自动读取最新表格，**无需重建定时任务**。
-- **暂停 / 恢复 / 取消排班**：直接告诉 `Chief`：「请暂停（或删除）标题以 `pal-schedule-` 开头的 5 条模型排班定时任务」。
+- **暂停 / 恢复 / 取消排班**：DS-Bot v0.3.9+ 支持在设置页或手机端对定时任务一键暂停/恢复；也可直接告诉 `Chief`：「请暂停（或恢复/删除）标题以 `pal-schedule-` 开头的 5 条模型排班定时任务」。

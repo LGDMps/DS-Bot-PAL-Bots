@@ -1,6 +1,6 @@
 # DS-Bot-PAL-Bots
 
-将 **PAL（Personal Agent Layers v0.2.0）** 的分层协作协议落成 **DS-Bot（v0.3.x）** 的角色指令模板、项目侧标准 `.pal/` 工作区、初始化脚本与 `Chief` 建队/排班 Prompt 集合。
+将 **PAL（Personal Agent Layers v0.2.0）** 的分层协作协议落成 **DS-Bot（v0.4.0+）** 的角色指令模板、项目侧标准 `.pal/` 工作区、初始化脚本与 `Chief` 建队/排班 Prompt 集合。
 
 > 本仓库继承 [`personal-agent-layers`](../personal-agent-layers/framework/protocol/07-project-archive-layout.md) 定义的通用项目侧 `.pal/` 工作区规范；DS-Bot 平台机制映射与能力边界见 [`FRAMEWORK-BINDING.md`](FRAMEWORK-BINDING.md)。
 
@@ -57,10 +57,11 @@ pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\your-repo" -Project
 
 打开 [`prompts/01-chief-bootstrap-team.md`](prompts/01-chief-bootstrap-team.md)，填好顶部的变量表（`<PROJECT>`、`<REPO_DIR>`、`<TEMPLATE_DIR>`、各层实例数与模型），整段发给 DS-Bot 里的 **`Chief`**。
 
-### Step 3：在 DS-Bot 界面人工核对两项设置
+### Step 3：在 DS-Bot 界面人工核对三项设置
 
 1. **权限预设**：进入每个新建 Bot 的详情页，确认权限预设为 **`Workspace`**（严禁给 `L3` 开 `Full access`）。
 2. **模型与思考强度**：核对各 Bot 的模型和 `effort` 与预期一致。
+3. **Feature Packs（v0.3.10+，可选省上下文）**：按需将 `L2b`、`L3-Eco` 用不到的 MCP 服务或 Skill 设为 `Off` 或 `In catalog`（按需加载）。
 
 ### Step 4：向 `<PROJECT>-L1` 下达首个任务
 
@@ -70,10 +71,11 @@ pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\your-repo" -Project
 
 ## 四、DS-Bot 运行关键机制与避坑
 
-1. **单 Bot 持久化模型**：`instructions` 永远注入系统提示词，不会被 Context Steward 分段压缩或记忆整理改掉；`MEMORY.md` 会被自动整理改写合并，**严禁把硬规程或模型表存进 `MEMORY.md`**。
-2. **`message_bot` 是嵌套调用树**：上游调 `message_bot` 派活后挂起等待回传；**下游绝对不能再调 `message_bot` 发回给上游**，直接把结果作为本轮最终回复输出即可自动送回。
-3. **只读外部目录禁切 `working_directory`**：`L1`/`L2a`/`L2b` 读业务源码或 `.pal\templates\` 时直接向 `read`/`glob`/`grep` 传绝对路径，**严禁调用 `working_directory`**。
-4. **云同步盘避坑**：DS-Bot 运行时数据目录必须留在本地非同步盘；**`.pal/` 目录禁止做成指向云同步盘的 Junction / 符号链接**（DSH `realpath()` 穿透到 `<REPO_DIR>` 之外会拒写 `.pal\L3\`）。
+1. **单 Bot 持久化模型**：`instructions` 永远注入系统提示词，不会被 Context Steward 分段压缩或记忆整理改掉；`MEMORY.md` 会被自动整理改写合并，**严禁把硬规程或模型表存进 `MEMORY.md`**（记忆工具为 `bot_remember` / `bot_forget` / `bot_recall`）。
+2. **Call & Return 委派生命周期（`v0.4.0+`）**：上游通过 `delegate_work` 发起带 `#W…` 编号的委派并等待；**下游绝对不能再调 `delegate_work` 或 `note_bot` 发回给上游**，直接把结果作为本轮最终回复输出即可自动关闭 `#W…` 并送回。仅当 `L2a` 需在途中申请 `L1` 预批等阻塞性裁决时，使用 `ask_back` / `answer_work` 暂停与恢复。
+3. **多目录授权（`extra_dirs`，`v0.4.0+`）边界**：每个公开 API Bot 可通过 `update_bot` 或设置页额外挂载最多 8 个可写目录（在 `Workspace` 模式下自动批准 `write`/`edit`/`apply_patch`），**但** Shell 命令仍需审批、本地 Agent CLI Bot 与隐私 Bot 不支持 `extra_dirs`，且无「排除子目录」能力——因此单仓 PAL 默认保持 `.pal/` 在 `<REPO_DIR>` 内且 `extra_dirs` 留空；仅跨仓协作或纯 API `L3` 挂外置归档时按需配置 `extra_dirs`。
+4. **只读外部目录禁切 `working_directory`**：`L1`/`L2a`/`L2b` 读业务源码或 `.pal\templates\` 时直接向 `read`/`glob`/`grep` 传绝对路径，**严禁调用 `working_directory`**（即便配置了 `extra_dirs` 也一样）。
+5. **云同步盘避坑**：DS-Bot 运行时数据目录必须留在本地非同步盘；**`.pal/` 目录禁止做成指向云同步盘的 Junction / 符号链接**（DSH `realpath()` 穿透到 `<REPO_DIR>` 之外会拒写 `.pal\L3\`）。
 
 ---
 
