@@ -2,7 +2,7 @@
 
 将 **PAL（Personal Agent Layers v0.2.0）** 的分层协作协议落成 **DS-Bot（v0.4.2+）** 的角色指令模板、项目侧标准 `.pal/` 工作区、初始化脚本与 `Chief` 运维 Skill（[`pal-ops-dsbot`](skills/pal-ops-dsbot/SKILL.md)）。
 
-> 本仓库继承 [`personal-agent-layers`](../protocol/07-project-archive-layout.md) 定义的通用项目侧 `.pal/` 工作区规范；DS-Bot 平台机制映射与能力边界见 [`FRAMEWORK-BINDING.md`](FRAMEWORK-BINDING.md)。
+> 本仓库继承 [`personal-agent-layers`](../../framework/protocol/07-project-archive-layout.md) 定义的通用项目侧 `.pal/` 工作区规范；DS-Bot 平台机制映射与能力边界见 [`FRAMEWORK-BINDING.md`](FRAMEWORK-BINDING.md)。
 
 ---
 

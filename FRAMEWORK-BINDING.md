@@ -1,6 +1,6 @@
 # DS-Bot-PAL-Bots 平台绑定说明 (`FRAMEWORK-BINDING.md`)
 
-> **定位声明**：本文档依据 [PAL 抽象协议内核 v0.2.0](../protocol/00-overview-and-invariants.md) 与 [项目侧标准 `.pal/` 工作区规范](../protocol/07-project-archive-layout.md) 编写，说明如何将 PAL 规范落到 **DS-Bot（v0.4.2+，兼容 v0.4.0+）** 平台上，并明确区分运行时硬拦截与角色软约定。
+> **定位声明**：本文档依据 [PAL 抽象协议内核 v0.2.0](../../framework/protocol/00-overview-and-invariants.md) 与 [项目侧标准 `.pal/` 工作区规范](../../framework/protocol/07-project-archive-layout.md) 编写，说明如何将 PAL 规范落到 **DS-Bot（v0.4.2+，兼容 v0.4.0+）** 平台上，并明确区分运行时硬拦截与角色软约定。
 
 ---
 
