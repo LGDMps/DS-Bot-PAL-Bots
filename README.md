@@ -1,8 +1,8 @@
 # DS-Bot-PAL-Bots
 
-将 **PAL（Personal Agent Layers v0.2.0）** 的分层协作协议落成 **DS-Bot（v0.4.0+）** 的角色指令模板、项目侧标准 `.pal/` 工作区、初始化脚本与 `Chief` 建队/排班 Prompt 集合。
+将 **PAL（Personal Agent Layers v0.2.0）** 的分层协作协议落成 **DS-Bot（v0.4.2+）** 的角色指令模板、项目侧标准 `.pal/` 工作区、初始化脚本与 `Chief` 运维 Skill（[`pal-ops-dsbot`](skills/pal-ops-dsbot/SKILL.md)）。
 
-> 本仓库继承 [`personal-agent-layers`](../personal-agent-layers/framework/protocol/07-project-archive-layout.md) 定义的通用项目侧 `.pal/` 工作区规范；DS-Bot 平台机制映射与能力边界见 [`FRAMEWORK-BINDING.md`](FRAMEWORK-BINDING.md)。
+> 本仓库继承 [`personal-agent-layers`](../protocol/07-project-archive-layout.md) 定义的通用项目侧 `.pal/` 工作区规范；DS-Bot 平台机制映射与能力边界见 [`FRAMEWORK-BINDING.md`](FRAMEWORK-BINDING.md)。
 
 ---
 
@@ -53,15 +53,16 @@
 pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\your-repo" -ProjectName "<PROJECT>"
 ```
 
-### Step 2：让 `Chief` 一键拉起团队
+### Step 2：让 `Chief` 挂载运维 Skill 并一键拉起团队
 
-打开 [`prompts/01-chief-bootstrap-team.md`](prompts/01-chief-bootstrap-team.md)，填好顶部的变量表（`<PROJECT>`、`<REPO_DIR>`、`<TEMPLATE_DIR>`、各层实例数与模型），整段发给 DS-Bot 里的 **`Chief`**。
+1. **挂载 `pal-ops-dsbot` Skill（一次性）**：按 [`skills/pal-ops-dsbot/SKILL.md`](skills/pal-ops-dsbot/SKILL.md) 末尾的一次性短指令让 `Chief` 注册并**仅挂载给自己**，并在设置中设为 `Catalog`（按需加载）模式（`SKILL.md` 声明了 `disable-model-invocation: true`，平时不占上下文）。
+2. **拉起团队**：对 `Chief` 说「用 `pal-ops-dsbot` 为项目 `<PROJECT>` 建队」，按 [`references/01-bootstrap-team.md`](skills/pal-ops-dsbot/references/01-bootstrap-team.md) 填入变量（`<PROJECT>`、`<REPO_DIR>`、可选 `<EXTRA_REPO_DIRS>`、`<TEMPLATE_DIR>`、各层实例数与模型）即可自动创建。
 
 ### Step 3：在 DS-Bot 界面人工核对三项设置
 
 1. **权限预设**：进入每个新建 Bot 的详情页，确认权限预设为 **`Workspace`**（严禁给 `L3` 开 `Full access`）。
 2. **模型与思考强度**：核对各 Bot 的模型和 `effort` 与预期一致。
-3. **Feature Packs（v0.3.10+，可选省上下文）**：按需将 `L2b`、`L3-Eco` 用不到的 MCP 服务或 Skill 设为 `Off` 或 `In catalog`（按需加载）。
+3. **Feature Packs 与邮箱连接器精简（v0.3.10+ / v0.4.1+，可选省上下文）**：按需将 `L2b`、`L3-Eco` 用不到的 MCP 服务或 Skill 设为 `Off` 或 `In catalog`（按需加载），并关闭不用的 Mailbox 连接器以卸载 `mail_*` 工具。
 
 ### Step 4：向 `<PROJECT>-L1` 下达首个任务
 
@@ -79,11 +80,13 @@ pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\your-repo" -Project
 
 ---
 
-## 五、常用 `Chief` 运维 Prompt
+## 五、`Chief` 运维 Skill（[`skills/pal-ops-dsbot/`](skills/pal-ops-dsbot/SKILL.md)）
 
-- 首次建队：[`prompts/01-chief-bootstrap-team.md`](prompts/01-chief-bootstrap-team.md)
-- 扩容加人：[`prompts/02-chief-scale-team.md`](prompts/02-chief-scale-team.md)
-- 批量刷新 `instructions`：[`prompts/03-chief-sync-instructions.md`](prompts/03-chief-sync-instructions.md)
-- 团队巡检 / 安全下线：[`prompts/04-chief-retire-or-audit.md`](prompts/04-chief-retire-or-audit.md)
-- **分时段模型排班（新增）**：[`prompts/05-chief-model-schedule.md`](prompts/05-chief-model-schedule.md)（按每天 5 个时段自动切换各 Bot 模型，错峰避开高峰与峰价）
-- **分仓 / 本地存储挂载（`extra_dirs`，新增）**：[`prompts/06-chief-extra-dirs.md`](prompts/06-chief-extra-dirs.md)（云端主仓与本地实验数据仓/跨机器仓分离时，为 `L3` 层批量追加/调整 `extra_dirs` 写权限并同步 `L2a` 只读路径感知）
+所有原 `Chief` 长 Prompt 已整合为渐进式披露 Skill **`pal-ops-dsbot`**（含 `disable-model-invocation: true`，平时不占上下文），按需读取对应子手册：
+
+- 首次建队：[`references/01-bootstrap-team.md`](skills/pal-ops-dsbot/references/01-bootstrap-team.md)
+- 扩容加人：[`references/02-scale-team.md`](skills/pal-ops-dsbot/references/02-scale-team.md)
+- 批量刷新 `instructions`：[`references/03-sync-instructions.md`](skills/pal-ops-dsbot/references/03-sync-instructions.md)
+- 团队巡检 / 安全下线：[`references/04-retire-or-audit.md`](skills/pal-ops-dsbot/references/04-retire-or-audit.md)
+- **分时段模型排班**：[`references/05-model-schedule.md`](skills/pal-ops-dsbot/references/05-model-schedule.md)（按每天 5 个时段自动切换各 Bot 模型，错峰避开高峰与峰价）
+- **分仓 / 本地存储挂载（`extra_dirs`）**：[`references/06-extra-dirs.md`](skills/pal-ops-dsbot/references/06-extra-dirs.md)（云端主仓与本地实验数据仓/跨机器仓分离时，为 `L3` 层批量追加/调整 `extra_dirs` 写权限并同步 `L2a` 只读路径感知）

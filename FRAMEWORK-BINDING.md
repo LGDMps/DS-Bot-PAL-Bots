@@ -1,6 +1,6 @@
 # DS-Bot-PAL-Bots 平台绑定说明 (`FRAMEWORK-BINDING.md`)
 
-> **定位声明**：本文档依据 [PAL 抽象协议内核 v0.2.0](../personal-agent-layers/framework/protocol/00-overview-and-invariants.md) 与 [项目侧标准 `.pal/` 工作区规范](../personal-agent-layers/framework/protocol/07-project-archive-layout.md) 编写，说明如何将 PAL 规范落到 **DS-Bot（v0.4.0+）** 平台上，并明确区分运行时硬拦截与角色软约定。
+> **定位声明**：本文档依据 [PAL 抽象协议内核 v0.2.0](../protocol/00-overview-and-invariants.md) 与 [项目侧标准 `.pal/` 工作区规范](../protocol/07-project-archive-layout.md) 编写，说明如何将 PAL 规范落到 **DS-Bot（v0.4.2+，兼容 v0.4.0+）** 平台上，并明确区分运行时硬拦截与角色软约定。
 
 ---
 
@@ -35,13 +35,13 @@
 
 1. **缺口一：DSH 文件工具不拦截跨目录只读、`extra_dirs` 无子目录拒绝列表**：`v0.4.0` 的 `extra_dirs` 仅在 `Workspace` 模式下对 `write`/`edit`/`apply_patch` 自动放行额外根目录，**不自动放行 Shell 命令**，且不支持本地 Agent CLI Bot 与隐私 Bot，也无子目录排除能力；因此默认继续将 `.pal/` 放在 `<REPO_DIR>` 内，靠 `instructions` 与 `L2a` 验收检查兜底；后续可通过 DSH / DS-Bot 插件钩子（`ctx.on('tools/execute', ...)`）按 Bot 名称升级为运行时硬拦截（不修改 DS-Bot 源码）。
 2. **缺口二：普通 Bot 可调 `update_bot` 或 `working_directory`**：`v0.3.10+` 已对普通 Bot 隐藏 Main 专属管理类工具（`create_bot`、`stop_bot`、`create_group`、`delete_group`），但 `update_bot`（含 `extra_dirs`）与 `working_directory` 仍保留用于自调，因此所有角色 `instructions` 明令禁止自调 `update_bot` 与 `working_directory`；读取外部文件一律直接传绝对路径。
-3. **缺口三：无 `Assignment` 物理清零工作会话**：依赖 Context Steward 分段与自包含交接物；不把硬规程或一次性任务状态放进会被自动整理的 `MEMORY.md`。
+3. **缺口三：无 `Assignment` 物理清零工作会话**：依赖 Context Steward 分段与自包含交接物；不把硬规程或一次性任务状态放进会被自动整理的 `MEMORY.md`。（`v0.4.2+` 新增工具死循环/重复重试**可见暂停守卫** `TURN_PAUSED_LOOP` / `TURN_PAUSED_SWITCH_LIMIT`，可避免空烧 Token；触发后先核查是否已命中 PAL 熔断条件，勿盲目点 Continue。）
 4. **缺口四：`.pal\` 不可做成指向网盘同步目录的 Junction / 符号链接**：DSH `realpath()` 穿透到 `<REPO_DIR>` 外部会导致 `Workspace` 沙箱拒绝 `L3` 写入 `.pal\L3\`；同步须走独立 Git remote 或离线单向备份。
 
 ---
 
 ## 4. 启动与模型策略
 
-- **模型选用与思考强度**：由人类或 `Chief` 按 Bot 显式绑定 `model` 与 `effort`，并在 `<REPO_DIR>\.pal\AGENT-LAYERS.md` 维护项目推荐表；各 Bot 启动时做非阻断核对。支持在 Bot 详情页用 Feature Packs（`v0.3.10+`）关掉 `L2b`/`L3-Eco` 不需要的 MCP/Skill 以节省上下文。
-- **分时段自动换模排班**：通过 [`prompts/05-chief-model-schedule.md`](prompts/05-chief-model-schedule.md) 由 `Chief` 维护被 `.gitignore` 忽略的 `MODEL-SCHEDULE.local.md` 与 5 条每日定时任务（`v0.3.9+` 支持在设置或手机端一键暂停/恢复），按 `08:00–12:00` / `12:00–14:00` / `14:00–18:00` / `18:00–23:00` / `23:00–次日08:00` 自动切换模型，错峰避开高峰与峰价。
+- **模型选用与思考强度**：由人类或 `Chief` 按 Bot 显式绑定 `model` 与 `effort`，并在 `<REPO_DIR>\.pal\AGENT-LAYERS.md` 维护项目推荐表；各 Bot 启动时做非阻断核对。支持在 Bot 详情页用 Feature Packs（`v0.3.10+`）关掉 `L2b`/`L3-Eco` 不需要的 MCP/Skill，并关闭不用的 Mailbox 连接器（`v0.4.1+` 卸载 `mail_*` 工具）以节省上下文；`v0.4.2+` 优化了 ChatGPT 订阅档提示词缓存命中率并保留 `effort` 选项。
+- **分时段自动换模排班**：通过 `Chief` 运维 Skill [`pal-ops-dsbot`](skills/pal-ops-dsbot/SKILL.md)（[`references/05-model-schedule.md`](skills/pal-ops-dsbot/references/05-model-schedule.md)）维护被 `.gitignore` 忽略的 `MODEL-SCHEDULE.local.md` 与 5 条每日定时任务（`v0.3.9+` 支持暂停/恢复，`v0.4.2` 修复桌面端定时任务入口并支持 DSH 0.2.2 一键开启），按 `08:00–12:00` / `12:00–14:00` / `14:00–18:00` / `18:00–23:00` / `23:00–次日08:00` 自动切换模型，错峰避开高峰与峰价。
 - **`L3-Heavy` 与 `L3-Eco` 边界**：`L3-Heavy` 仍须 `L1` 书面预批 `Heavy-Approval`；`L3-Eco` 仅作执行层内部机械子步骤助手，严禁接收 `L2a`/`L1`/`L2b` 直接派单。

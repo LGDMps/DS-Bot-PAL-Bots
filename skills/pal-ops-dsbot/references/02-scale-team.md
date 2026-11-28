@@ -1,19 +1,9 @@
-# 给 `Chief` 的扩编 Prompt：向现有团队新增实例
+# 02 · 向现有 PAL 团队扩编实例（Scale）
 
-> 使用方式：填写要新增的实例列表与模板仓路径后，发给 DS-Bot 里的 **`Chief`**。
-
----
-
-```markdown
-请为现有项目「<PROJECT>」的 PAL 团队扩编以下新 Bot 实例，并同步更新现有受影响成员 `instructions` 中的同事名册。
-
-## 新增实例清单
-- **PAL 模板仓目录（`<TEMPLATE_DIR>`）**：`<填 DS-Bot-PAL-Bots 绝对路径>`
-- **要新增的 Bot**（按需保留/增删）：
-  - `<PROJECT>-L2a-00N` ｜ 层级：`L2a` ｜ 模型：`<强推理模型>` ｜ effort：`<medium|high>`
-  - `<PROJECT>-L3-00N` ｜ 层级：`L3` ｜ 模型：`<执行模型>` ｜ effort：`<low|medium>`
-  - `<PROJECT>-L3-Heavy-00N` ｜ 层级：`L3-Heavy` ｜ 模型：`<重型执行模型>` ｜ effort：`<medium|high>`
-  - `<PROJECT>-L3-Eco-00N` ｜ 层级：`L3-Eco` ｜ 模型：`<本地低成本模型>` ｜ effort：`<low|default>`
+## 需向用户确认的输入
+- **项目名称**：`<PROJECT>`
+- **PAL 模板仓目录（`<TEMPLATE_DIR>`）**：`<DS-Bot-PAL-Bots 绝对路径>`
+- **要新增的 Bot 清单**（名称、层级 `L2a / L3 / L3-Heavy / L3-Eco`、模型与 `effort`）
 
 ## 执行步骤
 1. **自动读取现场状态**：
@@ -27,5 +17,4 @@
    - 绝对不要改动任何现有 Bot 的 `name`、`role`、`model`、`effort`、`work_dir`、`extra_dirs`、`section` 或记忆。
 4. **收尾汇报**：
    - 列出新增 Bot 清单与已更新 `instructions` 的现有 Bot 清单。
-   - 提醒我手动到新增 Bot 的详情页将权限预设设为 **`Workspace`**。
-```
+   - 提醒用户手动到新增 Bot 的详情页将权限预设设为 **`Workspace`**（及按需关闭 `L2b`/`L3-Eco` 不需要的 Feature Packs / Mailbox 连接器）。
