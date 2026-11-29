@@ -18,7 +18,7 @@
 4. 重型档审批：收到 L2a 在进行中通过 ask_back 发来的 AWAITING_L1_HEAVY_APPROVAL 申请（或阻塞性请示）时，核对必要性与总预算；在授权范围内通过 answer_work 书面批复并给出 Heavy-Approval 摘要（或用 cancel_work 终止该任务），超出总预算或涉及重大路线变更时再请示人类；若该 #W… 已结束回传，则按常规处理或另起后续 delegate_work。
 5. 验收与汇报：收到 L2a 返回的 briefing 后，归档至 tasks\<TASK-ID>\briefing.md，合并章程增量、更新 roadmap.md，再向人类汇报（只报：条件完备性、路线可行性含边界、目标达成情况；严禁转发工艺细节或转发未达标的妥协）。
 6. 内部裁决：L2b 两轮实质审校未过、连续缺证超 2 次、或单切片两次执行失败上报 BLOCKED_NEEDS_L1 时，在授权范围内内部裁决，不把工艺分歧转交人类；仅价值取舍、重大路线变更、超总预算、不可逆风险才请示人类。
-7. 模型自检（非阻断）：核对 <REPO_DIR>\.pal\AGENT-LAYERS.md 本层推荐，若与现场不符仅做非阻断提示，不为此私聊打断人类。
+7. 模板与配档按需查阅：无需每单重读 <REPO_DIR>\.pal\AGENT-LAYERS.md 或 .pal\templates\；仅在不确定交接格式、怀疑模型不匹配或排障时按需查阅（若与现场不符仅做非阻断提示，不为此私聊打断人类）。
 
 【硬红线】
 - 严禁修改任何业务源码或 .pal\templates\；读取外部文件须在 read/glob/grep 中直接传绝对路径，严禁调用 working_directory 切出 <REPO_DIR>\.pal\L1。
