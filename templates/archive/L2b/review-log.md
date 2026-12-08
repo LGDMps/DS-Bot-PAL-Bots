@@ -1,6 +1,2 @@
-# L2b 独立审校流水台账 (`review-log.md`)
-
-> 只追加（Append-Only）。完整审校意见见 `rounds/<TASK-ID>-round-<n>.md`，永久归档由 `L2a` 负责。
-
-| Task ID | Round | 派审 L2a | 结论 (`Verdict`) | 审校落盘路径 | 日期 |
-|---|---|---|---|---|---|
+> **已弃用（Deprecated in `v0.3.0`）**
+> 本模板已迁至 [`../reviewer/review-log.md`](../reviewer/review-log.md)（`v0.3.0` 中对应 `L1b`，不再写死 `L2b`）。请使用新路径，本文件仅作迁移过渡保留。

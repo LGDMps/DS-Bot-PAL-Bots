@@ -1,8 +1,8 @@
-# 任务级结项简报 (`briefing`) — `<TASK_ID>`
+# 结项简报 (`briefing`) — `<TASK_ID>`
 
-> **交接方向**：`L2a → L1`
-> **停层铁律**：停在路线可行性与执行状态，**严禁夹带工艺细节**（违者由 `L1` 退回压缩）。多名 `L3` 时仍只交一份任务级简报，不按执行方拆成工艺进度表。
-> **归档归属**：`L2a` 留存副本，`L1` 归档至 `<REPO_DIR>\.pal\L1\tasks\<TASK_ID>\briefing.md`。
+> **交接方向**：`Lj → Lk`（`k > j ≥ 1`，如 `L1 → L2` 或 `child:L_top → parent:Lm`）。
+> **停层铁律**：停在接收方视角的路线可行性与执行状态，**严禁夹带工艺细节**（违者由接收方退回压缩）。多名 `L0` 时仍只交一份任务级简报，不按执行方拆成工艺进度表。
+> **归档归属**：接收方 `Lk`。
 
 ---
 
@@ -11,9 +11,9 @@
 - **类型**：`briefing`
 - **Task-ID**：`<TASK_ID>`
 - **Phase**：`1`
-- **发送层**：`L2a`
-- **接收层**：`L1`
-- **Status**：`AWAITING_L1_ARCHIVE` <!-- AWAITING_L1_ARCHIVE | BLOCKED_NEEDS_L1 | AWAITING_L1_HEAVY_APPROVAL -->
+- **发送层**：`<ARCH_ID:Lj>`
+- **接收层**：`<TARGET_ARCH_ID:Lk>`
+- **Status**：`AWAITING_UPPER_ARCHIVE` <!-- AWAITING_UPPER_ARCHIVE | BLOCKED_NEEDS_UPPER | AWAITING_UPPER_HEAVY_APPROVAL -->
 - **日期**：`<YYYY-MM-DD HH:mm>`
 
 ---
@@ -35,7 +35,7 @@
 
 ---
 
-## 4. 章程增量（OpenSpec Deltas — 供 L1 合并）
+## 4. 章程增量（OpenSpec Deltas — 供上级合并）
 
 - **`[ADDED]`**：`<NONE 或新增规范>`
 - **`[MODIFIED]`**：`<NONE 或变更规范>`
@@ -43,14 +43,14 @@
 
 ---
 
-## 5. L2a 永久档案指针（细证据不进简报正文）
+## 5. 下级永久档案指针（细证据不进简报正文）
 
-- **审校意见档案**：`<REPO_DIR>\.pal\L2a\tasks\<TASK_ID>\review-notes.md`
-- **执行契约档案**：`<REPO_DIR>\.pal\L2a\tasks\<TASK_ID>\spec-main-attempt-1.md`
-- **执行报告档案**：`<REPO_DIR>\.pal\L2a\tasks\<TASK_ID>\report-main-attempt-1.md`
+- **审校意见档案**：`<档案指针或 N/A>`
+- **执行契约档案**：`<档案指针>`
+- **执行报告档案**：`<档案指针>`
 
 ---
 
-## 6. 待决上浮事项（仅限价值取舍 / 路线改变 / 超总预算 / 不可逆风险）
+## 6. 待决上浮事项（仅限价值取舍 / 路线改变 / 超总预算 / 不可逆风险 / 内裁阻塞）
 
 - `NONE`（工艺选择、限流改派、指南分歧等不得写入本节）

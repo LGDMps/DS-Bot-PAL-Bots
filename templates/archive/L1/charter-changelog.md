@@ -1,7 +1,2 @@
-# 项目章程演进历史 (`charter-changelog.md`)
-
-> **文档属性**：只追加（Append-Only），日常恢复上下文默认不读；仅追溯历史决策时按需查阅。
-
----
-
-- `<YYYY-MM-DD>`：初始化 `<PROJECT_NAME>` 章程骨架。
+> **已弃用（Deprecated in `v0.3.0`）**
+> 本模板已迁至 [`../frame/charter-changelog.md`](../frame/charter-changelog.md)（归属各 PAL 架构的 `L_top`，不再写死 `L1`）。请使用新路径，本文件仅作迁移过渡保留。

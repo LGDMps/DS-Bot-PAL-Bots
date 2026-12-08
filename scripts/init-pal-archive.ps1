@@ -1,18 +1,23 @@
 ﻿<#
 .SYNOPSIS
-    初始化项目主仓内的标准 .pal/ 工作区与档案布局（继承 personal-agent-layers 07-project-archive-layout.md）。
+    初始化项目主仓内的标准 PAL v0.3.0 弹性 .pal/ 工作区与档案布局（继承 07-project-archive-layout.md）。
 
 .DESCRIPTION
-    在 <ProjectPath>\.pal\ 创建通用标准目录结构：
-    - AGENT-LAYERS.md、templates/（7 类交接模板 + gpt-defense-review.md）、L1/、L2a/、L2b/、L3/
-    - Mode A（独立档案 Git）：当主仓未用 Git 跟踪 .pal/ 时，向主仓 .git/info/exclude 写入 /.pal/，
-      在 .pal/ 内部初始化独立 Git 仓库，并写入 .pal/.gitignore（忽略 *.local.md 与系统临时文件）。
-    - Mode B（历史已跟踪 .pal/ 保护模式）：当主仓已用 Git 跟踪 .pal/ 下的文件时，
-      不在 .pal/ 内部执行 git init（避免嵌套仓库冲突），仅向主仓 .git/info/exclude 写入未跟踪子目录，
-      且绝不覆盖既有 AGENT-LAYERS.md 或 .gitignore。
+    在 <ProjectPath>\.pal\ 创建与所选拓扑匹配的通用标准目录结构：
+    - 3-layer (默认): L2/ + L1/ + [L1b/] + L0/ + topology.md + AGENT-LAYERS.md + templates/
+    - 2-layer       : L1/ + [L1b/] + L0/ + topology.md + AGENT-LAYERS.md + templates/
+    - 4-layer-hq    : L3/ + L0/ + topology.md + mounts.md + AGENT-LAYERS.md + templates/
+    - Mode A（独立档案 Git）：向主仓 .git/info/exclude 写入 /.pal/，并在 .pal/ 内部初始化独立 Git 仓库。
+    - Mode B（历史已跟踪 .pal/ 保护模式）：不创建嵌套 .git，仅向 .git/info/exclude 写入未跟踪子目录，绝不覆盖既有文件。
 
 .EXAMPLE
-    pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\project" -ProjectName "MyProject"
+    pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\ssr" -ProjectName "ssr" -Topology "3-layer"
+
+.EXAMPLE
+    pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\pal" -ProjectName "pal" -Topology "2-layer" -ReviewPolicy "risk_gated"
+
+.EXAMPLE
+    pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\hq" -ProjectName "hq" -Topology "4-layer-hq"
 #>
 
 [CmdletBinding()]
@@ -21,6 +26,21 @@ param(
     [string]$ProjectPath,
 
     [string]$ProjectName = "",
+
+    [string]$ArchId = "",
+
+    [ValidateSet("2-layer", "3-layer", "4-layer-hq")]
+    [string]$Topology = "3-layer",
+
+    [ValidateSet("", "mandatory", "risk_gated", "none")]
+    [string]$ReviewPolicy = "",
+
+    [switch]$NoL1b,
+
+    [string]$Upstream = "Human",
+
+    [ValidateSet("MUTATING_AND_PROBE", "READ_ONLY_ONLY")]
+    [string]$L0Mode = "MUTATING_AND_PROBE",
 
     [switch]$SkipAgentLayers,
 
@@ -115,6 +135,17 @@ if (-not (Test-Path -LiteralPath $ResolvedProject -PathType Container)) {
 if ([string]::IsNullOrWhiteSpace($ProjectName)) {
     $ProjectName = Split-Path -Path $ResolvedProject -Leaf
 }
+if ([string]::IsNullOrWhiteSpace($ArchId)) {
+    $ArchId = ($ProjectName.ToLowerInvariant() -replace '[^a-z0-9_-]', '-')
+}
+
+if ([string]::IsNullOrWhiteSpace($ReviewPolicy)) {
+    switch ($Topology) {
+        "3-layer"    { $ReviewPolicy = "mandatory" }
+        "2-layer"    { $ReviewPolicy = "risk_gated" }
+        "4-layer-hq" { $ReviewPolicy = "none" }
+    }
+}
 
 $TemplateRoot = Join-Path (Split-Path -Path $PSScriptRoot -Parent) "templates\archive"
 if (-not (Test-Path -LiteralPath $TemplateRoot -PathType Container)) {
@@ -150,20 +181,49 @@ if ($isParentGit) {
     }
 }
 
-# 1. Create universal .pal directory layout
-$dirs = @(
-    $PalRoot,
-    (Join-Path $PalRoot "templates"),
-    (Join-Path $PalRoot "L1"),
-    (Join-Path $PalRoot "L1\tasks"),
-    (Join-Path $PalRoot "L2a"),
-    (Join-Path $PalRoot "L2a\tasks"),
-    (Join-Path $PalRoot "L2b"),
-    (Join-Path $PalRoot "L2b\rounds"),
-    (Join-Path $PalRoot "L3"),
-    (Join-Path $PalRoot "L3\tasks")
-)
-foreach ($d in $dirs) {
+# Resolve active layers by topology
+$includeL1b = (-not $NoL1b) -and ($Topology -ne "4-layer-hq") -and ($ReviewPolicy -ne "none")
+$activeLayersList = @()
+$layerDirs = @()
+$keepDirs = @()
+$mountsManifest = "NONE"
+
+switch ($Topology) {
+    "2-layer" {
+        $lTop = "L1"
+        $activeLayersList = if ($includeL1b) { @("L0", "L1", "L1b") } else { @("L0", "L1") }
+        $layerDirs = @("L1", "L1\tasks", "L1\probes", "L0", "L0\tasks", "L0\probes")
+        $keepDirs  = @("L1\tasks", "L1\probes", "L0\tasks", "L0\probes")
+        if ($includeL1b) {
+            $layerDirs += @("L1b", "L1b\rounds")
+            $keepDirs  += @("L1b\rounds")
+        }
+    }
+    "3-layer" {
+        $lTop = "L2"
+        $activeLayersList = if ($includeL1b) { @("L0", "L1", "L1b", "L2") } else { @("L0", "L1", "L2") }
+        $layerDirs = @("L2", "L2\tasks", "L2\probes", "L1", "L1\tasks", "L1\probes", "L0", "L0\tasks", "L0\probes")
+        $keepDirs  = @("L2\tasks", "L2\probes", "L1\tasks", "L1\probes", "L0\tasks", "L0\probes")
+        if ($includeL1b) {
+            $layerDirs += @("L1b", "L1b\rounds")
+            $keepDirs  += @("L1b\rounds")
+        }
+    }
+    "4-layer-hq" {
+        $lTop = "L3"
+        $mountsManifest = ".pal/mounts.md"
+        $activeLayersList = @("L0", "L3")
+        $layerDirs = @("L3", "L3\tasks", "L3\probes", "L0", "L0\tasks", "L0\probes")
+        $keepDirs  = @("L3\tasks", "L3\probes", "L0\tasks", "L0\probes")
+    }
+}
+
+# 1. Create elastic .pal directory layout
+$dirsToCreate = @($PalRoot, (Join-Path $PalRoot "templates"))
+foreach ($ld in $layerDirs) {
+    $dirsToCreate += (Join-Path $PalRoot $ld)
+}
+foreach ($d in $dirsToCreate) {
     if (-not (Test-Path -LiteralPath $d)) {
         New-Item -ItemType Directory -Path $d -Force | Out-Null
     }
@@ -175,7 +235,7 @@ if ($mode -eq "MODE_A_STANDALONE_GIT") {
     Ensure-ExcludeLines -ExcludePath $excludeFile -Lines @("/.pal/")
 } elseif ($mode -eq "MODE_B_LEGACY_TRACKED_PAL") {
     $excludeFile = Join-Path $parentGitDir "info\exclude"
-    $excludeLines = @("/.pal/L1/", "/.pal/L2a/", "/.pal/L2b/", "/.pal/L3/")
+    $excludeLines = @("/.pal/L0/", "/.pal/L1/", "/.pal/L1b/", "/.pal/L2/", "/.pal/L3/")
     if ($trackedList -notmatch '(^|`n)\.pal/templates/') {
         $excludeLines += "/.pal/templates/"
     }
@@ -184,25 +244,47 @@ if ($mode -eq "MODE_A_STANDALONE_GIT") {
 
 # 3. Copy non-destructive skeleton & centralized templates
 $replacements = @{
-    "<PROJECT_NAME>" = $ProjectName
-    "<YYYY-MM-DD>"   = $Today
+    "<ARCH_ID>"          = $ArchId
+    "<PROJECT_NAME>"     = $ProjectName
+    "<L_TOP>"            = $lTop
+    "<ACTIVE_LAYERS>"    = ($activeLayersList -join ", ")
+    "<L0_MODE>"          = $L0Mode
+    "<REVIEW_POLICY>"    = $ReviewPolicy
+    "<UPSTREAM>"         = $Upstream
+    "<TARGET_WORKSPACE>" = $ResolvedProject
+    "<MOUNTS_MANIFEST>"  = $mountsManifest
+    "<YYYY-MM-DD>"       = $Today
 }
 
 $createdFiles = @()
 $copyPairs = @(
-    @{ Src = "L1\charter.md";              Dst = "L1\charter.md" },
-    @{ Src = "L1\charter-changelog.md";    Dst = "L1\charter-changelog.md" },
-    @{ Src = "L1\roadmap.md";              Dst = "L1\roadmap.md" },
-    @{ Src = "L2b\review-log.md";          Dst = "L2b\review-log.md" },
+    @{ Src = "frame\topology.md";          Dst = "topology.md" },
+    @{ Src = "frame\charter.md";           Dst = "$lTop\charter.md" },
+    @{ Src = "frame\charter-changelog.md"; Dst = "$lTop\charter-changelog.md" },
+    @{ Src = "frame\roadmap.md";           Dst = "$lTop\roadmap.md" },
     @{ Src = "handoffs\mandate.md";        Dst = "templates\mandate.md" },
     @{ Src = "handoffs\draft-plan.md";     Dst = "templates\draft-plan.md" },
     @{ Src = "handoffs\review-request.md"; Dst = "templates\review-request.md" },
     @{ Src = "handoffs\review-notes.md";   Dst = "templates\review-notes.md" },
     @{ Src = "handoffs\spec.md";           Dst = "templates\spec.md" },
+    @{ Src = "handoffs\probe-spec.md";     Dst = "templates\probe-spec.md" },
     @{ Src = "handoffs\report.md";         Dst = "templates\report.md" },
     @{ Src = "handoffs\briefing.md";       Dst = "templates\briefing.md" },
+    @{ Src = "handoffs\sync-notice.md";    Dst = "templates\sync-notice.md" },
+    @{ Src = "layer\direct-log.md";        Dst = "templates\direct-log.md" },
     @{ Src = "guides\gpt-defense-review.md"; Dst = "templates\gpt-defense-review.md" }
 )
+
+if ($Topology -eq "4-layer-hq") {
+    $copyPairs += @{ Src = "frame\mounts.md"; Dst = "mounts.md" }
+}
+if ($includeL1b) {
+    $copyPairs += @{ Src = "reviewer\review-log.md"; Dst = "L1b\review-log.md" }
+}
+foreach ($layer in $activeLayersList) {
+    $copyPairs += @{ Src = "layer\direct-log.md"; Dst = "$layer\direct-log.md" }
+}
+
 foreach ($pair in $copyPairs) {
     if (Copy-IfMissing -SourcePath (Join-Path $TemplateRoot $pair.Src) -TargetPath (Join-Path $PalRoot $pair.Dst) -Replacements $replacements) {
         $createdFiles += ".pal/$($pair.Dst.Replace('\', '/'))"
@@ -214,7 +296,7 @@ if (-not $SkipAgentLayers) {
     }
 }
 
-foreach ($keepDir in @("L1\tasks", "L2a\tasks", "L2b\rounds", "L3\tasks")) {
+foreach ($keepDir in $keepDirs) {
     $keepPath = Join-Path $PalRoot "$keepDir\.gitkeep"
     if (-not (Test-Path -LiteralPath $keepPath)) {
         Write-Utf8File -Path $keepPath -Content ""
@@ -259,7 +341,7 @@ if ($mode -eq "MODE_A_STANDALONE_GIT" -or $mode -eq "NON_GIT_PARENT") {
                 if ($addRes.ExitCode -ne 0) {
                     throw "git add failed in .pal/: $($addRes.Output)"
                 }
-                $commitRes = Invoke-Git -RepoDir $PalRoot -GitArgs @("commit", "-m", "chore(pal): initialize standard .pal workspace")
+                $commitRes = Invoke-Git -RepoDir $PalRoot -GitArgs @("commit", "-m", "chore(pal): initialize v0.3.0 .pal workspace ($Topology)")
                 if ($commitRes.ExitCode -ne 0) {
                     throw "git commit failed in .pal/: $($commitRes.Output)"
                 }
@@ -270,10 +352,12 @@ if ($mode -eq "MODE_A_STANDALONE_GIT" -or $mode -eq "NON_GIT_PARENT") {
     }
 }
 
-Write-Host "=== Standard .pal Workspace Initialized ===" -ForegroundColor Green
-Write-Host "Project : $ProjectName ($ResolvedProject)"
-Write-Host "Mode    : $mode"
-Write-Host "Created : $($createdFiles.Count) file(s)"
+Write-Host "=== Standard PAL v0.3.0 .pal Workspace Initialized ===" -ForegroundColor Green
+Write-Host "Project  : $ProjectName ($ResolvedProject)"
+Write-Host "Topology : $Topology (L_top=$lTop, ReviewPolicy=$ReviewPolicy, Upstream=$Upstream)"
+Write-Host "Layers   : $($activeLayersList -join ', ')"
+Write-Host "Mode     : $mode"
+Write-Host "Created  : $($createdFiles.Count) file(s)"
 if ($createdFiles.Count -gt 0) {
     foreach ($f in $createdFiles) {
         Write-Host "  + $f"
@@ -283,9 +367,8 @@ if ($mode -eq "MODE_B_LEGACY_TRACKED_PAL") {
     Write-Host ""
     Write-Host "[Legacy Tracked .pal Mode] Parent repo already tracks files under .pal/." -ForegroundColor Cyan
     Write-Host "  - Skipped nested 'git init' inside .pal/ to avoid submodule/gitlink conflicts."
-    Write-Host "  - Excluded /.pal/{L1,L2a,L2b,L3} (and /.pal/templates if untracked) in .git/info/exclude."
-    Write-Host "  - Existing .pal/AGENT-LAYERS.md and .pal/.gitignore were left untouched."
-    Write-Host "  - To switch to standalone .pal Git later: run 'git rm --cached -r .pal' in parent repo, commit, then re-run this script."
+    Write-Host "  - Excluded /.pal/{L0,L1,L1b,L2,L3} (and /.pal/templates if untracked) in .git/info/exclude."
+    Write-Host "  - Existing .pal/AGENT-LAYERS.md, .pal/topology.md and .pal/.gitignore were left untouched."
 } elseif ($mode -eq "NON_GIT_PARENT") {
     Write-Host ""
     Write-Host "[Note] Parent directory is not a Git repository; initialized standalone Git inside .pal/." -ForegroundColor Yellow

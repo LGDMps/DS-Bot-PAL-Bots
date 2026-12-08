@@ -2,9 +2,10 @@
 
 ## 场景 A：团队与 `.pal/` 档案只读巡检
 不修改任何文件或 Bot 配置，依次执行：
-1. 调用 `list_bots`，列出「`<PROJECT>`」全部 PAL Bot 的当前状态（空闲 / 运行中 / 卡死）、模型、思考强度、`workDir` 与 `extraDirs`，检查是否存在异常路径或配置漂移（如 `L1`/`L2a`/`L2b` 误挂了 `extraDirs`）。
+1. 调用 `list_bots`，列出「`<PROJECT>`」全部 PAL Bot 的当前状态（空闲 / 运行中 / 卡死）、模型、思考强度、`workDir` 与 `extraDirs`，检查是否存在异常路径或配置漂移（如 `L3`/`L2`/`L1`/`L1b` 误挂了 `extraDirs`）。
 2. 只读检查 `<REPO_DIR>\.pal\` 目录：
-   - 核对 `.pal\L1\roadmap.md` 中处于 `doing` 状态的任务，对比 `.pal\L2a\tasks\`、`.pal\L2b\rounds\`、`.pal\L3\tasks\` 是否存在孤儿半成品或长期停滞任务；
+   - 核对 `.pal\topology.md`（确认 `L_top`、`Active-Layers`、`L0-Mode`、`Review-Policy`、`Upstream` 与现场 Bot 匹配；若为组合总管再核对 `.pal\mounts.md`）；
+   - 核对 `.pal\L<top>\roadmap.md` 中处于 `doing` 状态的任务，对比 `.pal\L1\tasks\`、`.pal\L1b\rounds\`、`.pal\L0\{tasks,probes}\` 是否存在孤儿半成品或长期停滞任务，并抽查各活跃层 `direct-log.md` 留痕；
    - 运行只读命令 `git -C "<REPO_DIR>\.pal" status --porcelain`（若为独立档案仓）与 `git -C "<REPO_DIR>" status --porcelain`，检查是否有未归档改动或越界文件。
 3. 输出简洁体检报告（异常项 + 建议动作）。
 
