@@ -23,7 +23,7 @@
    git -C "<REPO_DIR>\.pal" mv L3 L0
    ```
    - 补齐 `L0\probes\`、`L2\probes\`、`L1\probes\` 及各层 `direct-log.md`；
-   - 按 `templates\archive\frame\topology.md` 生成 `<REPO_DIR>\.pal\topology.md`（3 层架构填 `L_top: L2`、`Active-Layers: L0, L1, L1b, L2`、`L0-Mode: MUTATING_AND_PROBE`、`Review-Policy: mandatory`、`Upstream: Human`）；
+   - 按 `templates\archive\frame\topology.md` 生成 `<REPO_DIR>\.pal\topology.md`（3 层架构填 `L_top: L2`、`Active-Layers: L0, L1, L1b, L2`、`L0-Mode: MUTATING_AND_PROBE`、`Review-Policy: risk_gated`、`Upstream: Human`）；
    - 将 `templates\archive\` 最新模板同步至 `<REPO_DIR>\.pal\templates\`（含 `probe-spec.md`、`sync-notice.md`、`direct-log.md`），并对照新角色名更新 `.pal\AGENT-LAYERS.md`（保留原实填模型与 `MODEL-SCHEDULE.local.md`）。
 3. **更新 Bot 配置与指令**：
    - **安全方式（推荐）**：若允许调整 Bot `name` 与 `work_dir`，逐台同步更新 `name`（如 `<PROJECT>-L2` / `-L1` / `-L1b` / `-L0-*`）、`work_dir`（指向新 `.pal\L2`、`.pal\L1`、`.pal\L1b`；`L0*` 保持 `<REPO_DIR>`）与 `v0.3.0` 渲染后的 `instructions`；**不动 `model`、`effort`、`extra_dirs`（仅 `L0*` 保留）与记忆**。

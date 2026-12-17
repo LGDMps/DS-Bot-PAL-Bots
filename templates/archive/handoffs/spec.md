@@ -24,7 +24,7 @@
 - **Heavy-Approval**：`NONE` <!-- L0-Heavy 时必须内联直接上级或 Human 书面批准摘要 -->
 - **Eco-Delegate**：`DENY` <!-- ALLOW | DENY（是否允许主责 L0 将纯机械子步骤下放给 L0-Eco） -->
 - **Report-Path**：`<REPO_DIR>\.pal\L0\tasks\<TASK_ID>\<SLICE_ID>-attempt-<n>-report.md`
-- **Review-Policy & Gate-Proof**：`APPROVED (Review Round 1)` <!-- 可选：APPROVED (Review Round n) | APPROVED (Targeted Recheck) | UPPER_ARBITRATED (<Upper-Layer>, <YYYY-MM-DD>, 摘要; 须同步上报人类) | HUMAN_ARBITRATED (<YYYY-MM-DD>, 摘要) | HUMAN_SKIPPED (<YYYY-MM-DD>, 理由) | RISK_EXEMPT (Low-Risk, risk_gated) | POLICY_NONE；严禁无独立上级的 L_top 自裁 -->
+- **Review-Policy & Gate-Proof**：`APPROVED (Review Round 1)` <!-- 可选：APPROVED (Review Round n) | APPROVED (Targeted Recheck) | MANDATE_EXEMPT (<Upper-Layer>, SPIKE/STANDARD) | RISK_EXEMPT (Low-Risk, risk_gated) | UPPER_ARBITRATED (<Upper-Layer>, <YYYY-MM-DD>, 摘要; 须同步上报人类) | HUMAN_ARBITRATED (<YYYY-MM-DD>, 摘要) | HUMAN_SKIPPED (<YYYY-MM-DD>, 理由) | POLICY_NONE；严禁无独立上级的 L_top 自裁 -->
 
 ---
 
@@ -59,6 +59,8 @@
 ---
 
 ## 4. 可执行验证命令与预期输出
+
+> 仅运行与本任务直接相关的最小验证命令；不因历史无关旧测试失败阻塞本任务。
 
 1. **命令 1**：
    ```text

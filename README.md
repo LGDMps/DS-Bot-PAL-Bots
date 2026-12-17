@@ -13,10 +13,10 @@
 | 模板文件 | 层级 / 角色 | `workDir` | 适用拓扑 | 核心定位 |
 |---|---|---|---|---|
 | [`templates/instructions/pal-l3-portfolio.md`](templates/instructions/pal-l3-portfolio.md) | `L3` · 总管 | `<REPO_DIR>\.pal\L3` | 4 层组合架构 | 多项目统筹、维护 `mounts.md`、向子架构 `L_top` 发 `mandate`、对子 `L0` 发只读探查、可直管隔离专属 `L0` 处理无关杂务 |
-| [`templates/instructions/pal-l2-decision.md`](templates/instructions/pal-l2-decision.md) | `L2` · 决策 | `<REPO_DIR>\.pal\L2` | 3 层研发架构 | 维护章程与路线图、下发 `mandate`、审批 `L0-Heavy`、`BLOCKED_NEEDS_UPPER` 四出口裁决（`UPPER_ARBITRATED` 放行必报人类） |
-| [`templates/instructions/pal-l1-lead.md`](templates/instructions/pal-l1-lead.md) | `L1` · 主责 | `<REPO_DIR>\.pal\L1` | 2 层轻量架构 | 兼对上接口与方案主笔/调度/验收；按 `review_policy` 送审 `L1b`；无独立上级时严禁自裁 |
-| [`templates/instructions/pal-l1-drafter.md`](templates/instructions/pal-l1-drafter.md) | `L1` · 主笔 | `<REPO_DIR>\.pal\L1` | 3 层研发架构 | 调研起草、送审 `L1b`、定稿 `spec`、调度并验收 `L0`/`L0-Heavy`、归档完整工艺长文 |
-| [`templates/instructions/pal-l1b-reviewer.md`](templates/instructions/pal-l1b-reviewer.md) | `L1b` · 审校 | `<REPO_DIR>\.pal\L1b` | 2 层(可选)/3 层 | 仅挂载于 `L1`；首要职责为**精简方案、挑重点、提效省资源**；支持至多 1 次 `Targeted Recheck`；严禁读源码 |
+| [`templates/instructions/pal-l2-decision.md`](templates/instructions/pal-l2-decision.md) | `L2` · 决策 | `<REPO_DIR>\.pal\L2` | 3 层研发架构 | 维护章程与路线图、按 `Task-Mode`/`Review-Gate` 分级派单、`BLOCKED_NEEDS_UPPER` 裁决与**对人视图降噪** |
+| [`templates/instructions/pal-l1-lead.md`](templates/instructions/pal-l1-lead.md) | `L1` · 主责 | `<REPO_DIR>\.pal\L1` | 2 层轻量架构 | 兼对上接口与方案主笔/调度/验收；最小闭环优先，按 `review_policy` 送审 `L1b` |
+| [`templates/instructions/pal-l1-drafter.md`](templates/instructions/pal-l1-drafter.md) | `L1` · 主笔 | `<REPO_DIR>\.pal\L1` | 3 层研发架构 | 最小闭环优先、按 `Review-Gate` 免审直通或送审 `L1b`、定稿 `spec`、调度验收 `L0` 并归档 |
+| [`templates/instructions/pal-l1b-reviewer.md`](templates/instructions/pal-l1b-reviewer.md) | `L1b` · 审校 | `<REPO_DIR>\.pal\L1b` | 2 层(可选)/3 层 | 仅挂载于 `L1`；**只减不加、严禁加码**（砍过度设计、加速最小闭环）；严禁读源码 |
 | [`templates/instructions/pal-l0-worker.md`](templates/instructions/pal-l0-worker.md) | `L0` · 执行 | `<REPO_DIR>` | 通用 / 专属 `L0` | 双模接单：`MUTATING spec` 与 `READ_ONLY probe-spec`（仅查己方 `topology.md`、基线零增量）；可调 `L0-Eco` |
 | [`templates/instructions/pal-l0-heavy.md`](templates/instructions/pal-l0-heavy.md) | `L0-Heavy` | `<REPO_DIR>` | 按需启用 | 承接须直接上级书面预批的高复杂度 `spec`；可下放机械子步骤给 `L0-Eco` |
 | [`templates/instructions/pal-l0-eco.md`](templates/instructions/pal-l0-eco.md) | `L0-Eco` | `<REPO_DIR>` | 按需启用 | 执行层内部低成本本地组件；**只接受 `L0`/`L0-Heavy` 调用**，硬拒绝上层直派 |

@@ -141,7 +141,7 @@ if ([string]::IsNullOrWhiteSpace($ArchId)) {
 
 if ([string]::IsNullOrWhiteSpace($ReviewPolicy)) {
     switch ($Topology) {
-        "3-layer"    { $ReviewPolicy = "mandatory" }
+        "3-layer"    { $ReviewPolicy = "risk_gated" }
         "2-layer"    { $ReviewPolicy = "risk_gated" }
         "4-layer-hq" { $ReviewPolicy = "none" }
     }

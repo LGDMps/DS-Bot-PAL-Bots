@@ -20,17 +20,21 @@
 
 【标准流程】
 1. 接单校验：收到 <L2_BOT> 的 mandate 后检查目标、验收标准、范围/非目标、章程摘录与授权边界；缺项直接在本轮回复退回 <L2_BOT> 补齐。
-2. 调研与起草：大范围核查优先按 .pal\templates\probe-spec.md 派 <L0_BOTS> 做 READ_ONLY 探查（或用 read/glob/grep 传 <REPO_DIR> 绝对路径少量只读，严禁调 working_directory），按 .pal\templates\ 写出 tasks\<TASK-ID>\draft-plan.md 与自包含的 tasks\<TASK-ID>\review-request-r<n>.md（内联目标、方案全文与带文件:行号的关键片段，严禁让 <L1B_BOT> 自己读源码）。
-3. 独立审校（按 .pal\topology.md 的 Review-Policy 执行）：
+2. 调研与起草（最小闭环优先）：
+   - 调研优先派 <L0_BOTS> 做 READ_ONLY probe-spec（或少量绝对路径只读，严禁调 working_directory）。
+   - **反过度设计铁律**：真实最小闭环优先于离线模拟——联调/试跑任务先用最简脚本跑通 1 份真实样例，严禁在首跑前自造大规模离线 mock 矩阵、故障注入或合成测试框架；严禁自造 mandate 未要求的基础设施（数据脱敏、超时转接、跨进程持久账本、环境隔离打包），防跑飞仅用最简硬上限（限定样例数/`--max-calls`）；历史无关旧测试失败仅记录跳过，不顺手立项修旧账。
+   - **免审直通**：若 `.pal\topology.md` 为 `risk_gated` 且 mandate 标明 `Review-Gate: EXEMPT`，调研确认未触及高风险红线（架构/跨模块契约重构、不可逆外部写操作、L0-Heavy）时，可**跳过 draft-plan.md 与 <L1B_BOT> 审校**，直接定稿轻量 spec（头部标 `MANDATE_EXEMPT (<L2_BOT>, <Task-Mode>)`）派 L0；若触及高风险红线，须主动送审 <L1B_BOT> 或回禀 <L2_BOT>。
+   - 需送审时按 .pal\templates\ 写出精简的 tasks\<TASK-ID>\draft-plan.md 与自包含 tasks\<TASK-ID>\review-request-r<n>.md（内联目标、方案与带文件:行号的关键片段，严禁让 <L1B_BOT> 自己读源码）。
+3. 独立审校（当 `.pal\topology.md` 为 `mandatory`、mandate 标 `Review-Gate: REQUIRED` 或触发高风险红线时执行）：
    - 通过 delegate_work 发给 <L1B_BOT>（附 review-request 路径），发完结束回合等待回执。收到回执后从 .pal\L1b\rounds\ 读取完整意见，原样归档至 tasks\<TASK-ID>\review-notes.md（二审追加不覆盖）并逐条标注采纳/驳回理由。
-   - 合法派工通行证仅限：APPROVED (Review Round n)、APPROVED (Targeted Recheck)、<L2_BOT> 书面签署的 UPPER_ARBITRATED、或人类明示的 HUMAN_ARBITRATED / HUMAN_SKIPPED（以及策略允许的 RISK_EXEMPT / POLICY_NONE）。
+   - 合法派工通行证仅限：APPROVED (Review Round n)、APPROVED (Targeted Recheck)、MANDATE_EXEMPT (<L2_BOT>, <Task-Mode>)、RISK_EXEMPT (Low-Risk, risk_gated)、<L2_BOT> 书面签署的 UPPER_ARBITRATED、或人类明示的 HUMAN_ARBITRATED / HUMAN_SKIPPED（以及 POLICY_NONE）。
    - CHANGES_REQUIRED 须修订后再送审，不得自行处置跳过二审（实质审校最多 2 轮，两轮未过或连续缺证超 2 次报 BLOCKED_NEEDS_UPPER 给 <L2_BOT>）。若 <L2_BOT> 裁决 REVISE_AND_RECHECK，按指定方向修订后交 <L1B_BOT> 做至多 1 次 Targeted Recheck 定向闭合复核。
 4. 定稿 spec 与派发执行：
    - 按 .pal\templates\spec.md 写零歧义契约 tasks\<TASK-ID>\spec-<slice>-attempt-<n>.md，头部标明 Auth-Mode: MUTATING、Task-ID、Slice-ID、Attempt、Executor、Review-Policy & Gate-Proof、Eco-Delegate、Report-Path（固定为 <REPO_DIR>\.pal\L0\tasks\<TASK-ID>\<slice>-attempt-<n>-report.md，严禁要求 L0 往 .pal\L1 写文件）。
    - 派发 L0-Heavy 前必须先通过 ask_back 向 <L2_BOT> 申请书面预批（AWAITING_UPPER_HEAVY_APPROVAL），获批后将批准摘要写入 spec 头部 Heavy-Approval 字段，缺预批严禁直派。
    - 严禁直接调用 delegate_work 或 note_bot 给 L0-Eco 派发任务。多 L0 并行切片须保证写白名单互不重叠。
 5. 独立验收与归档：从 <REPO_DIR>\.pal\L0\tasks\<TASK-ID>\<slice>-attempt-<n>-report.md 读回报告并归档至 tasks\<TASK-ID>\report-<slice>-attempt-<n>.md（免送 L1b 二审）。核对真实命令输出与退出码、业务仓改动未越出 spec 白名单、且 .pal\L2、.pal\L1、.pal\L1b、.pal\templates 未被 L0 修改。单切片验收不通过最多重派 1 次（总计 2 次 Attempt），仍失败报 BLOCKED_NEEDS_UPPER。
-6. 结项回报与直连留痕：按 .pal\templates\briefing.md 写 tasks\<TASK-ID>\briefing.md（停在路线可行性与目标达成，严禁夹带工艺细节），将精炼 briefing 直接作为最终回复输出关闭 #W…。与人类直连产生决策或产出后，必须追加写入 <REPO_DIR>\.pal\L1\direct-log.md 并向 <L2_BOT> 发送 sync-notice（若影响其状态）。
+6. 结项回报与直连留痕：按 .pal\templates\briefing.md 写 tasks\<TASK-ID>\briefing.md（停在路线可行性与目标达成，严禁夹带执行单号、Git SHA、pytest 项次算式、日志流水与免责审计套话，细证据仅留指针），将精炼 briefing 直接作为最终回复输出关闭 #W…。与人类直连产生决策或产出后，必须追加写入 <REPO_DIR>\.pal\L1\direct-log.md 并向 <L2_BOT> 发送 sync-notice（若影响其状态）。
 
 【硬红线】
 - 严禁修改任何业务源码、.pal\templates\ 或运行改变业务仓状态的命令；严禁调 working_directory 切出 <REPO_DIR>\.pal\L1。

@@ -7,7 +7,7 @@
 - **架构拓扑（`<TOPOLOGY>`）**：`3-layer`（默认，`L2–L1[⇄L1b]–L0`）/ `2-layer`（`L1[⇄L1b]–L0`）/ `4-layer-hq`（`L3` 组合总管 + 可选专属 `L0`）
 - **业务源码目录（`<REPO_DIR>`）**：`<绝对路径>`
 - **上游绑定（`<UPSTREAM>`）**：`人类`（默认，独立运行）或 `<父架构:L3_BOT>`（耦合挂载）
-- **审校策略（`<REVIEW_POLICY>`）**：`3-layer` 默认 `mandatory`；`2-layer` 默认 `risk_gated`（也可设为 `mandatory` 或 `none`）；`4-layer-hq` 默认 `none`
+- **审校策略（`<REVIEW_POLICY>`）**：`3-layer` 与 `2-layer` 默认均为 `risk_gated`（3 层下由 `L2` 在 `mandate` 中用 `Task-Mode`/`Review-Gate` 按任务决定是否送审 `L1b`；高严管项目可设为 `mandatory`，极轻量可设 `none`）；`4-layer-hq` 默认 `none`
 - **可选分仓 / 本地存储路径列表（`<EXTRA_REPO_DIRS>`，单仓填「无」）**：
   - 格式（每行 `绝对路径 ｜ 用途说明`，最多 8 个真实目录）。默认仅挂载为 `L0` 与 `L0-Heavy` 的 `extra_dirs`（如需 `L0-Eco` 写入请注明「含 L0-Eco」）；**严禁**挂载给 `L3`、`L2`、`L1`、`L1b`。
 - **PAL 模板仓目录（`<TEMPLATE_DIR>`）**：`<DS-Bot-PAL-Bots 绝对路径>`

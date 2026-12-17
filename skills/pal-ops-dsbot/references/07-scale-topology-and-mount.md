@@ -8,7 +8,7 @@
 
 ### A1. 升层（2 层 → 3 层）
 1. 核对现存 `L1`、`L0` 处于 `idle` 且在途任务已收口；创建 `.pal\L2\{tasks,probes}`，将现行 `L1\{charter.md, charter-changelog.md, roadmap.md}` 移交 `L2` 维护（保留历史档案，不动 `L0`）。
-2. 更新 `<REPO_DIR>\.pal\topology.md`：`L_top: L2`、`Active-Layers: L0, L1, [L1b,] L2`、`Review-Policy`（推荐 `mandatory`）。
+2. 更新 `<REPO_DIR>\.pal\topology.md`：`L_top: L2`、`Active-Layers: L0, L1, [L1b,] L2`、`Review-Policy`（推荐 `risk_gated`，由 `L2` 按任务在 `mandate` 中定级；高严管项目可设 `mandatory`）。
 3. 调用 `create_bot` 新建 `<PROJECT>-L2`（`role: 决策`，`work_dir: <REPO_DIR>\.pal\L2`，模板 `pal-l2-decision.md`）；调用 `update_bot` 将原 `L1` 的 `instructions` 从 `pal-l1-lead.md` 切换为 `pal-l1-drafter.md`（同步更新 `L1b` / `L0` 名册，**绝不改 `L0` 的编号与 `work_dir`**）。
 
 ### A2. 缩层（3 层 → 2 层）

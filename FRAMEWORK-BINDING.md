@@ -27,7 +27,7 @@
 | **4. `L1b` 与业务源码隔离** | **软约定**（规程 + 缺证退回） | DSH 的 `read` / `glob` / `grep` 不拦截外部绝对路径读取，靠 `L1b` `instructions` 严禁读取 `<REPO_DIR>` 源码并直接以 `BLOCKED_NEEDS_MORE` 退回 |
 | **5. 人类直连留痕与 `sync-notice`** | **软约定**（`instructions` + 巡检核查） | DS-Bot 无会话结束写文件强制钩子，靠各层 `instructions` 强制落盘 `direct-log.md` 并按需发 `sync-notice`，配合 `Chief` 巡检核对 |
 | **6. `L0` 不碰管理区 & 过程文档隔离** | **硬拦截**（`.git/info/exclude`）+ **软约定** | `.git/info/exclude` 排除 `.pal\`；`L0` 不碰 `.pal\{L3,L2,L1,L1b,templates}` 与 `topology.md` 靠 `instructions` 禁止并由派发层验收 `git -C .pal status` 核查 |
-| **7. 审校、裁决上报与重型档闸门** | **软约定**（规程与接单硬门禁） | `L1` 按 `review_policy` 过闸门，无独立上级 `L_top` 严禁自裁；`L2` 以 `UPPER_ARBITRATED` 放行必上报人类；`L0-Heavy` 缺 `Heavy-Approval` 即拒单；`L0-Eco` 非 `L0`/`L0-Heavy` 调用即拒单 |
+| **7. 审校、裁决上报与重型档闸门** | **软约定**（规程与接单硬门禁） | `L1` 按 `review_policy` 过闸门（`risk_gated` 下可凭 `L2` 在 `mandate` 中签署的 `MANDATE_EXEMPT` 直通），无独立上级 `L_top` 严禁自裁；`L1b` 严禁加码、只减不加；`L2` 以 `UPPER_ARBITRATED` 放行必上报人类；`L0-Heavy` 缺 `Heavy-Approval` 即拒单；`L0-Eco` 非 `L0`/`L0-Heavy` 调用即拒单 |
 | **8. 公私边界与脱敏** | **硬拦截**（`.pal\.gitignore`）+ **软约定** | `AGENT-LAYERS.local.md`、`MODEL-SCHEDULE.local.md` 与 `*.local.md` 均由 `.pal\.gitignore` 排除 |
 
 ---
