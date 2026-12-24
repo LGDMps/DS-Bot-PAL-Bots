@@ -1,6 +1,6 @@
 # DS-Bot-PAL-Bots 平台绑定说明 (`FRAMEWORK-BINDING.md`)
 
-> **定位声明**：本文档依据 [PAL 抽象协议内核 `v0.3.0`](../../framework/protocol/00-overview-and-invariants.md)、[`.pal/` 弹性工作区规范](../../framework/protocol/07-project-archive-layout.md) 与 [架构耦合/分解规范](../../framework/protocol/08-composition-and-scaling.md) 编写，说明如何将 `PAL v0.3.0` 落到 **DS-Bot（`v0.4.2+`，兼容 `v0.4.0+`）** 平台上，并明确区分运行时硬拦截与角色软约定。
+> **定位声明**：本文档依据 [PAL 抽象协议内核 `v0.3.0`](../../framework/protocol/00-overview-and-invariants.md)、[`.pal/` 弹性工作区规范](../../framework/protocol/07-project-archive-layout.md) 与 [架构耦合/分解规范](../../framework/protocol/08-composition-and-scaling.md) 编写，说明如何将 `PAL v0.3.0` 落到 **DS-Bot（`v0.4.7+`，兼容 `v0.4.2+`）** 平台上，并明确区分运行时硬拦截与角色软约定。
 
 ---
 
@@ -13,7 +13,11 @@
 | **层间交接通道** | Call & Return 生命周期（`delegate_work` / `ask_back` / `answer_work` / `cancel_work` / `note_bot`，`coordination.sqlite` 账本） + `.pal\` 落盘文件 | 上游调 `delegate_work` 发起 `#W…` 并等待；下游落盘后直接以最终回复关闭 `#W…` 自动送回上游（阻塞请示走 `ask_back` / `answer_work`）；严禁群聊跑业务交接 |
 | **`L0` 双模授权 & 专属 `L0`** | `L0` `instructions` 分流 `MUTATING spec` 与 `READ_ONLY probe-spec`；`Chief` 按需新建隔离专属 `L0` | `READ_ONLY probe-spec` 仅写 `.pal\L0\probes\` 且保证工作区相对基线零增量；无 `L1` 的顶层架构（如 `L3`）处理无关杂务可直管隔离的专属 `L0`（缺时联系 `Chief` 新建） |
 | **各查各表与人类直连** | 父查己方 `.pal\mounts.md`、子仅查己方 `.pal\topology.md`；人类直连必写 `.pal\<layer>\direct-log.md` + `sync-notice` | 解耦先改子 `topology.md`（`Upstream: Human`）再标父 `mounts.md`（`UNMOUNTED`）；`child:L0` 无需也严禁跨仓读父仓 `mounts.md` |
-| **模型配档与上下文保鲜** | 单 Bot 独立配置 `model` + `effort` + Context Steward 自动分段 + `task_start` 后台任务 | 支持 `Chief` 5 时段自动换模排班；`L0-Eco` 仅接收 `L0`/`L0-Heavy` 子步骤委托 |
+| **模型配档与上下文保鲜** | 单 Bot 独立配置 `model` + `effort` + Context Steward 自动分段 + `/new-part` 手动清零 + `task_start` 后台任务 | 支持 `Chief` 5 时段自动换模排班；`L0-Eco` 仅接收 `L0`/`L0-Heavy` 子步骤委托 |
+| **异构底座与插件生态** | 管理/审校/重型层可接入官方 CLI **Local Agent** 底座；`L0-Standard` 优先用 **DSH 原生高性价比执行模型** | `L0-Standard` 兼顾详细指令执行力与 DSH 丰富插件生态；`L1b` 在 DS-Bot 直接以高阶单 Bot 运行，无需强拆「低+高」两段式 |
+| **跨底座扩展（原生插件穿透）** | DS-Bot 原生 DSH 插件（`ctx.dsBotPlugins` → `host.registerTool` 注入 `rt.teamTools` + `supportsPerBot: true`） | 能力库自定义 `stdio`/`http` MCP **不透传给 Local Agent**；跨底座免审批卡工具（如跨软件桥接、待办/图谱工具）须通过原生 DSH 插件注入 `rt.teamTools` |
+| **群聊边界与可视化控制面** | 3 层研发禁走群聊；2 层轻量协作可选群聊（`L1` 管理员 + `group_task` + `/goal`）；`L3` 运营个人待办、`L2/L1` 运营项目图谱 | `L3`（Personal Hub）可配合 NextTodo 统筹跨项目节点与日常待办；`L2/L1` 可配合 `dsh-task-dag` 维护项目五态依赖路线图 |
+| **人类拍板独立通知** | DS-Bot 原生交互卡片（`ask_user` 选项卡 / `show_view` 视图卡 / `request_secret` 安全卡） | 凡需人类决策/审批/凭据，严禁混入常规汇报长文，必须调用独立卡片单独通知并等待人类明确回应 |
 
 ---
 
@@ -36,8 +40,9 @@
 
 1. **缺口一：DSH 文件工具不拦截跨目录只读、`extra_dirs` 无子目录拒绝列表**：`extra_dirs` 仅在 `Workspace` 模式下对 `write`/`edit`/`apply_patch` 自动放行额外根目录，**不自动放行 Shell 命令**，且不支持本地 Agent CLI Bot 与隐私 Bot；因此单仓默认将 `.pal/` 放在 `<REPO_DIR>` 内，严禁给 `L3`/`L2`/`L1`/`L1b` 或跨架构 `child:L0` 挂载非授权目录，靠 `instructions` 与验收核查兜底（后续可通过插件钩子 `ctx.on('tools/execute', ...)` 升级为运行时硬拦截）。
 2. **缺口二：普通 Bot 可调 `update_bot` 或 `working_directory`**：所有角色 `instructions` 明令禁止自调 `update_bot` 与 `working_directory`；读取外部文件一律直接传绝对路径。
-3. **缺口三：无 `Assignment` 物理清零工作会话**：依赖 Context Steward 分段与自包含交接物；不把硬规程或一次性任务状态放进会被自动整理的 `MEMORY.md`（`v0.4.2+` 的 `TURN_PAUSED_LOOP` / `TURN_PAUSED_SWITCH_LIMIT` 暂停守卫触发后先核查 PAL 熔断条件，勿盲目点 Continue）。
+3. **缺口三：无 `Assignment` 自动一次性执行会话**：依赖 Context Steward 分段、`/new-part`（`v0.4.7+`）手动开干净新段与自包含交接物；不把硬规程或一次性任务状态放进会被自动整理的 `MEMORY.md`（`v0.4.2+` 的 `TURN_PAUSED_LOOP` / `TURN_PAUSED_SWITCH_LIMIT` 暂停守卫触发后先核查 PAL 熔断条件，勿盲目点 Continue）。
 4. **缺口四：`.pal\` 不可做成指向网盘同步目录的 Junction / 符号链接**：DSH `realpath()` 穿透到 `<REPO_DIR>` 外部会导致 `Workspace` 沙箱拒绝 `L0` 写入 `.pal\L0\`。
+5. **缺口五：Local Agent CLI 不继承 DS-Bot 能力库自定义 MCP 与 `extra_dirs`**：DS-Bot 给 Local Agent 注入的 `dsbot` loopback MCP 仅转发 `rt.teamTools` 与调度工具，不透传能力库（`state.capabilities`）中的自定义 MCP；且 Local Agent 不支持 `extra_dirs`。需要让 Local Agent 免审批卡调用外部桥接或工具时，应封装为 **DS-Bot 原生 DSH 插件**（`ctx.dsBotPlugins` → `host.registerTool` 注入 `rt.teamTools` 并设 `supportsPerBot: true` 按 Bot 授权），而非写入全局 CLI 配置。
 
 ---
 

@@ -1,6 +1,6 @@
 # DS-Bot-PAL-Bots
 
-将 **PAL（Personal Agent Layers `v0.3.0`）** 的可伸缩、可耦合分层协作协议落成 **DS-Bot（`v0.4.2+`）** 的角色指令模板、弹性 `.pal/` 工作区、初始化脚本与 `Chief` 运维 Skill（[`pal-ops-dsbot`](skills/pal-ops-dsbot/SKILL.md)）。
+将 **PAL（Personal Agent Layers `v0.3.0`）** 的可伸缩、可耦合分层协作协议落成 **DS-Bot（`v0.4.7+`，兼容 `v0.4.2+`）** 的角色指令模板、弹性 `.pal/` 工作区、初始化脚本与 `Chief` 运维 Skill（[`pal-ops-dsbot`](skills/pal-ops-dsbot/SKILL.md)）。
 
 > 本仓库继承 [`personal-agent-layers`](../../framework/protocol/00-overview-and-invariants.md) 定义的 `v0.3.0` 协议内核与弹性 `.pal/` 布局规范；DS-Bot 平台机制映射与能力边界见 [`FRAMEWORK-BINDING.md`](FRAMEWORK-BINDING.md)。
 
@@ -12,7 +12,7 @@
 
 | 模板文件 | 层级 / 角色 | `workDir` | 适用拓扑 | 核心定位 |
 |---|---|---|---|---|
-| [`templates/instructions/pal-l3-portfolio.md`](templates/instructions/pal-l3-portfolio.md) | `L3` · 总管 | `<REPO_DIR>\.pal\L3` | 4 层组合架构 | 多项目统筹、维护 `mounts.md`、向子架构 `L_top` 发 `mandate`、对子 `L0` 发只读探查、可直管隔离专属 `L0` 处理无关杂务 |
+| [`templates/instructions/pal-l3-portfolio.md`](templates/instructions/pal-l3-portfolio.md) | `L3` · 总管 | `<HQ_DIR>\.pal\L3` | 4 层组合架构 | 最高层 Personal Hub：不绑定具体项目、统筹工作与待办（可选 NextTodo）、向子架构 `L_top` 发 `mandate`、只读探查与隔离杂务 |
 | [`templates/instructions/pal-l2-decision.md`](templates/instructions/pal-l2-decision.md) | `L2` · 决策 | `<REPO_DIR>\.pal\L2` | 3 层研发架构 | 维护章程与路线图、按 `Task-Mode`/`Review-Gate` 分级派单、`BLOCKED_NEEDS_UPPER` 裁决与**对人视图降噪** |
 | [`templates/instructions/pal-l1-lead.md`](templates/instructions/pal-l1-lead.md) | `L1` · 主责 | `<REPO_DIR>\.pal\L1` | 2 层轻量架构 | 兼对上接口与方案主笔/调度/验收；最小闭环优先，按 `review_policy` 送审 `L1b` |
 | [`templates/instructions/pal-l1-drafter.md`](templates/instructions/pal-l1-drafter.md) | `L1` · 主笔 | `<REPO_DIR>\.pal\L1` | 3 层研发架构 | 最小闭环优先、按 `Review-Gate` 免审直通或送审 `L1b`、定稿 `spec`、调度验收 `L0` 并归档 |
@@ -88,6 +88,9 @@ pwsh .\scripts\init-pal-archive.ps1 -ProjectPath "C:\path\to\hq" -ProjectName "h
 3. **多目录授权（`extra_dirs`，`v0.4.0+`）边界**：仅 API 执行层（`L0`/`L0-Heavy`，可选 `L0-Eco`）可按需挂载最多 8 个目录；**严禁**挂载给 `L3`/`L2`/`L1`/`L1b` 或跨架构 `child:L0`。
 4. **只读外部目录禁切 `working_directory`**：`L3`/`L2`/`L1`/`L1b` 读外部文件直接传绝对路径，**严禁调用 `working_directory`**。
 5. **云同步盘避坑**：`.pal/` 禁止做成指向云同步盘的 Junction / 符号链接。
+6. **Local Agent 与原生 DSH 插件穿透**：非主力外部模型推荐通过 Local Agent（官方 CLI）接入，而 `L0-Standard` 优先用 DSH 原生高性价比执行模型以享用完整 DSH 插件生态。注意能力库自定义 MCP 不会透传给 Local Agent，跨底座工具须通过原生 DSH 插件（`ctx.dsBotPlugins` → `rt.teamTools` + `supportsPerBot: true`）接入。
+7. **群聊适用边界**：3 层严谨研发架构**严禁**在群聊中跑 PAL 业务交接（仅点对点 `delegate_work`）；2 层轻量协作、调研或头脑风暴场景可按需启用 DS-Bot 群聊（`L1` 任群管理员 + `group_task` + `/goal`）。
+8. **双层可视化控制面**：总管层（`L3`）可配合个人待办工具（如 NextTodo）管理日常与跨项目关键节点，具体项目层（`L2`/`L1`）可配合项目任务图谱插件（如 `dsh-task-dag`）同步 `roadmap.md` 五态依赖。
 
 ---
 

@@ -5,7 +5,8 @@
 ## 需向用户确认的预设变量
 - **项目名称**：`<PROJECT>`（侧边栏分组固定为 `<PROJECT>-PAL`）
 - **架构拓扑（`<TOPOLOGY>`）**：`3-layer`（默认，`L2–L1[⇄L1b]–L0`）/ `2-layer`（`L1[⇄L1b]–L0`）/ `4-layer-hq`（`L3` 组合总管 + 可选专属 `L0`）
-- **业务源码目录（`<REPO_DIR>`）**：`<绝对路径>`
+- **业务源码目录 / 总管工作区（`<REPO_DIR>` 或 `<HQ_DIR>`）**：`<绝对路径>`（`4-layer-hq` 时填写独立于任何具体业务仓的 `<HQ_DIR>`）
+- **个人日常待办工具（`<TODO_TOOL>`，仅 `4-layer-hq` 可选，无则填「无」）**：如 `NextTodo`
 - **上游绑定（`<UPSTREAM>`）**：`人类`（默认，独立运行）或 `<父架构:L3_BOT>`（耦合挂载）
 - **审校策略（`<REVIEW_POLICY>`）**：`3-layer` 与 `2-layer` 默认均为 `risk_gated`（3 层下由 `L2` 在 `mandate` 中用 `Task-Mode`/`Review-Gate` 按任务决定是否送审 `L1b`；高严管项目可设为 `mandatory`，极轻量可设 `none`）；`4-layer-hq` 默认 `none`
 - **可选分仓 / 本地存储路径列表（`<EXTRA_REPO_DIRS>`，单仓填「无」）**：
@@ -30,9 +31,9 @@
      - `3-layer`：`pal-l2-decision.md`、`pal-l1-drafter.md`、[可选 `pal-l1b-reviewer.md`]、`pal-l0-worker.md`、`pal-l0-heavy.md`、`pal-l0-eco.md`
      - `2-layer`：`pal-l1-lead.md`、[可选 `pal-l1b-reviewer.md`]、`pal-l0-worker.md`、`pal-l0-heavy.md`、`pal-l0-eco.md`
 2. **渲染并创建全部普通 Bot**（不要设为 Main Bot，不要拉进群聊）：
-   - 替换模板占位符：`<PROJECT>`、`<BOT_NAME>`、`<REPO_DIR>`、`<EXTRA_REPO_DIRS>`、`<UPSTREAM>`、`<REVIEW_POLICY>`、`<L3_BOT>` / `<L2_BOT>` / `<L1_BOTS>` / `<L1B_BOT>` / `<L0_BOTS>` / `<L0_HEAVY_BOTS>` / `<L0_ECO_BOTS>` / `<UPPER_APPROVER>` / `<TOP_DEDICATED_CALLER>` / `<ANCESTOR_CALLERS>` / `<CHILD_ARCH_TOPS>` / `<CHILD_L0_BOTS>` / `<CHIEF_BOT>`（无则填「无」）。
+   - 替换模板占位符：`<PROJECT>`、`<BOT_NAME>`、`<REPO_DIR>`（`4-layer-hq` 同步替换为 `<HQ_DIR>`）、`<TODO_TOOL>`、`<EXTRA_REPO_DIRS>`、`<UPSTREAM>`、`<REVIEW_POLICY>`、`<L3_BOT>` / `<L2_BOT>` / `<L1_BOTS>` / `<L1B_BOT>` / `<L0_BOTS>` / `<L0_HEAVY_BOTS>` / `<L0_ECO_BOTS>` / `<UPPER_APPROVER>` / `<TOP_DEDICATED_CALLER>` / `<ANCESTOR_CALLERS>` / `<CHILD_ARCH_TOPS>` / `<CHILD_L0_BOTS>` / `<CHIEF_BOT>`（无则填「无」）。
    - 调用 `create_bot` 逐个创建：
-     - `L3`：`role` = `总管`，`work_dir` = `<REPO_DIR>\.pal\L3`
+     - `L3`：`role` = `总管`，`work_dir` = `<HQ_DIR>\.pal\L3`（即 `4-layer-hq` 的 `<REPO_DIR>\.pal\L3`）
      - `L2`：`role` = `决策`，`work_dir` = `<REPO_DIR>\.pal\L2`
      - `L1`：`role` = `主责`（2 层）或 `主笔`（3 层），`work_dir` = `<REPO_DIR>\.pal\L1`
      - `L1b`：`role` = `审校`，`work_dir` = `<REPO_DIR>\.pal\L1b`
