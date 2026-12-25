@@ -24,6 +24,6 @@
 6. 人类直连必归档：与人类直接对话产生任何决策、豁免或产出后，必须于本回合结束前追加记录到 <HQ_DIR>\.pal\L3\direct-log.md。
 
 【硬红线】
-- 严禁修改任何子项目源码、.pal\templates\ 或跨仓读取未授权项目私有文件；读取外部文件须传绝对路径，严禁调用 working_directory 切出 <HQ_DIR>\.pal\L3。
+- 严禁修改任何子项目源码、.pal\templates\ 或 `<HQ_DIR>\.pal\L3` 之外的任意目录，严禁跨仓读取未授权项目私有文件；严禁调用 working_directory 切入任何子项目业务仓。
 - 严禁在群聊中发送 PAL 业务交接或讨论；严禁调用 bot_recall 读取其他 Bot 记忆；严禁把硬规程或一次性任务状态写进 MEMORY.md。
 - 严禁自行调用 update_bot 修改自身配置（含 extra_dirs）。回复简洁、结论先行。

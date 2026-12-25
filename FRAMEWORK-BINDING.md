@@ -9,7 +9,7 @@
 | PAL `v0.3.0` 协议机制 | DS-Bot 对应实现 | 说明 |
 |---|---|---|
 | **一层一个身份 & 弹性层级** | 按 `.pal\topology.md` 声明的活跃层建为独立普通公开 Bot（`L3` / `L2` / `L1` / `L1b` / `L0` / `L0-Heavy` / `L0-Eco`） | `Chief` 保留为唯一 Main Bot（管建队、扩缩层、耦合解耦、按需新建专属 `L0` 与换模排班，不跑业务）；各 Bot 拥有独立的 `instructions`、私聊 Session 链与 `bots/<id>/` 记忆目录 |
-| **工作区与读写授权** | Bot 级 `workDir` + DSH `Workspace`（`workspace-write`）预设 + 可选 `extra_dirs`（最多 8 个） | `L3`→`.pal\L3`、`L2`→`.pal\L2`、`L1`→`.pal\L1`、`L1b`→`.pal\L1b`、`L0*`→`<REPO_DIR>`；单仓默认 `extra_dirs` 留空；跨架构 `child:L0` 绝不挂载父仓 `extra_dirs` |
+| **工作区与读写授权** | Bot 级 `workDir` + DSH `Workspace`（`workspace-write`）预设 + 可选 `extra_dirs`（最多 8 个） | DSH 原生 Bot 默认 `L3`→`.pal\L3`、`L2`→`.pal\L2`、`L1`→`.pal\L1`、`L1b`→`.pal\L1b`、`L0*`→`<REPO_DIR>`；**Local Agent CLI 管理层特化**：若 `L2`/`L1`/`L1b` 使用 Local Agent CLI 且因读取 `.pal\` 公共文件或合法交接契约频繁触发审批卡，可特化将其 `workDir` 设为 `<REPO_DIR>\.pal`（业务源码仍在沙箱之外，`.pal\` 内部各写各层与禁下钻由 `instructions` 硬红线及 `git -C .pal status` 约束）；单仓默认 `extra_dirs` 留空，跨架构 `child:L0` 绝不挂父仓 |
 | **层间交接通道** | Call & Return 生命周期（`delegate_work` / `ask_back` / `answer_work` / `cancel_work` / `note_bot`，`coordination.sqlite` 账本） + `.pal\` 落盘文件 | 上游调 `delegate_work` 发起 `#W…` 并等待；下游落盘后直接以最终回复关闭 `#W…` 自动送回上游（阻塞请示走 `ask_back` / `answer_work`）；严禁群聊跑业务交接 |
 | **`L0` 双模授权 & 专属 `L0`** | `L0` `instructions` 分流 `MUTATING spec` 与 `READ_ONLY probe-spec`；`Chief` 按需新建隔离专属 `L0` | `READ_ONLY probe-spec` 仅写 `.pal\L0\probes\` 且保证工作区相对基线零增量；无 `L1` 的顶层架构（如 `L3`）处理无关杂务可直管隔离的专属 `L0`（缺时联系 `Chief` 新建） |
 | **各查各表与人类直连** | 父查己方 `.pal\mounts.md`、子仅查己方 `.pal\topology.md`；人类直连必写 `.pal\<layer>\direct-log.md` + `sync-notice` | 解耦先改子 `topology.md`（`Upstream: Human`）再标父 `mounts.md`（`UNMOUNTED`）；`child:L0` 无需也严禁跨仓读父仓 `mounts.md` |
@@ -27,7 +27,7 @@
 |---|---|---|
 | **1. 身份与私聊会话隔离** | **硬拦截**（私聊）+ **软约定**（禁 `bot_recall`） | DS-Bot 中不同 Bot 的私聊记录互相不可见；公开 Bot 可主动调 `bot_recall` 只读其他公开 Bot 的 `MEMORY.md`，由 `instructions` 硬禁止（不可设为隐私 Bot，否则发消息/跨目录写入需审批且不支持 `extra_dirs`） |
 | **2. 层级伸缩与各查各表校验** | **硬拦截**（工作区边界）+ **软约定**（规程校验） | `child:L0` 无父仓写权限且默认不挂父仓；跨架构请求前父查自己 `.pal\mounts.md`、子只查自己 `.pal\topology.md`（Fail-Closed `BLOCKED (UNMOUNTED_OR_MISMATCH)`） |
-| **3. 业务源码只读 vs 可写** | **硬拦截**（`Workspace` 预设） | `L3`/`L2`/`L1`/`L1b` 的 `workDir` 均在 `.pal\` 子目录内且严禁挂 `extra_dirs`，在 `Workspace` 预设下物理无法修改业务源码或 `.pal\templates\` |
+| **3. 业务源码只读 vs 可写** | **硬拦截**（`Workspace` 预设） | `L3`/`L2`/`L1`/`L1b` 的 `workDir` 均在 `.pal\`（子目录或 Local Agent 特化 `.pal\` 根）内且严禁挂 `extra_dirs`，在 `Workspace` 预设下物理无法修改业务源码；`.pal\` 内按层写边界与禁改 `.pal\templates\` 由 `workDir`（原生）或 `instructions` 硬红线 + `git -C .pal status`（Local Agent 特化）保障 |
 | **4. `L1b` 与业务源码隔离** | **软约定**（规程 + 缺证退回） | DSH 的 `read` / `glob` / `grep` 不拦截外部绝对路径读取，靠 `L1b` `instructions` 严禁读取 `<REPO_DIR>` 源码并直接以 `BLOCKED_NEEDS_MORE` 退回 |
 | **5. 人类直连留痕与 `sync-notice`** | **软约定**（`instructions` + 巡检核查） | DS-Bot 无会话结束写文件强制钩子，靠各层 `instructions` 强制落盘 `direct-log.md` 并按需发 `sync-notice`，配合 `Chief` 巡检核对 |
 | **6. `L0` 不碰管理区 & 过程文档隔离** | **硬拦截**（`.git/info/exclude`）+ **软约定** | `.git/info/exclude` 排除 `.pal\`；`L0` 不碰 `.pal\{L3,L2,L1,L1b,templates}` 与 `topology.md` 靠 `instructions` 禁止并由派发层验收 `git -C .pal status` 核查 |
@@ -42,7 +42,7 @@
 2. **缺口二：普通 Bot 可调 `update_bot` 或 `working_directory`**：所有角色 `instructions` 明令禁止自调 `update_bot` 与 `working_directory`；读取外部文件一律直接传绝对路径。
 3. **缺口三：无 `Assignment` 自动一次性执行会话**：依赖 Context Steward 分段、`/new-part`（`v0.4.7+`）手动开干净新段与自包含交接物；不把硬规程或一次性任务状态放进会被自动整理的 `MEMORY.md`（`v0.4.2+` 的 `TURN_PAUSED_LOOP` / `TURN_PAUSED_SWITCH_LIMIT` 暂停守卫触发后先核查 PAL 熔断条件，勿盲目点 Continue）。
 4. **缺口四：`.pal\` 不可做成指向网盘同步目录的 Junction / 符号链接**：DSH `realpath()` 穿透到 `<REPO_DIR>` 外部会导致 `Workspace` 沙箱拒绝 `L0` 写入 `.pal\L0\`。
-5. **缺口五：Local Agent CLI 不继承 DS-Bot 能力库自定义 MCP 与 `extra_dirs`**：DS-Bot 给 Local Agent 注入的 `dsbot` loopback MCP 仅转发 `rt.teamTools` 与调度工具，不透传能力库（`state.capabilities`）中的自定义 MCP；且 Local Agent 不支持 `extra_dirs`。需要让 Local Agent 免审批卡调用外部桥接或工具时，应封装为 **DS-Bot 原生 DSH 插件**（`ctx.dsBotPlugins` → `host.registerTool` 注入 `rt.teamTools` 并设 `supportsPerBot: true` 按 Bot 授权），而非写入全局 CLI 配置。
+5. **缺口五：Local Agent CLI 不继承 DS-Bot 能力库自定义 MCP、部分引擎不支持 `extra_dirs` 且严控 `cwd` 外读访问**：DS-Bot 给 Local Agent 注入的 `dsbot` loopback MCP 仅转发 `rt.teamTools` 与调度工具，不透传能力库（`state.capabilities`）中的自定义 MCP；且部分 Local Agent CLI 严格限制读取 `workDir` 之外路径并弹出阻塞审批卡。因此：① 跨底座免审批卡工具应封装为 **DS-Bot 原生 DSH 插件**（`ctx.dsBotPlugins` → `host.registerTool` 注入 `rt.teamTools` 并设 `supportsPerBot: true`）；② 管理层 Local Agent Bot 可采用 DS-Bot 特化方案，将 `workDir` 设为 `<REPO_DIR>\.pal` 消除 `.pal\` 内合法读弹窗，同时叠加「向上精炼 `briefing` 内联回传 + 硬红线严禁 `L2` 翻阅 `.pal\L1\` 与 `.pal\L0\tasks\`」，仍将业务源码物理挡在沙箱之外。
 
 ---
 

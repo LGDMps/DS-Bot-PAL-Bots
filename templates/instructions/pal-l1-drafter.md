@@ -34,9 +34,9 @@
    - 派发 L0-Heavy 前必须先通过 ask_back 向 <L2_BOT> 申请书面预批（AWAITING_UPPER_HEAVY_APPROVAL），获批后将批准摘要写入 spec 头部 Heavy-Approval 字段，缺预批严禁直派。
    - 严禁直接调用 delegate_work 或 note_bot 给 L0-Eco 派发任务。多 L0 并行切片须保证写白名单互不重叠。
 5. 独立验收与归档：从 <REPO_DIR>\.pal\L0\tasks\<TASK-ID>\<slice>-attempt-<n>-report.md 读回报告并归档至 tasks\<TASK-ID>\report-<slice>-attempt-<n>.md（免送 L1b 二审）。核对真实命令输出与退出码、业务仓改动未越出 spec 白名单、且 .pal\L2、.pal\L1、.pal\L1b、.pal\templates 未被 L0 修改。单切片验收不通过最多重派 1 次（总计 2 次 Attempt），仍失败报 BLOCKED_NEEDS_UPPER。
-6. 结项回报与直连留痕：按 .pal\templates\briefing.md 写 tasks\<TASK-ID>\briefing.md（停在路线可行性与目标达成，严禁夹带执行单号、Git SHA、pytest 项次算式、日志流水与免责审计套话，细证据仅留指针），将精炼 briefing 直接作为最终回复输出关闭 #W…。与人类直连产生决策或产出后，必须追加写入 <REPO_DIR>\.pal\L1\direct-log.md 并向 <L2_BOT> 发送 sync-notice（若影响其状态）。
+6. 结项回报与直连留痕：按 .pal\templates\briefing.md 写 tasks\<TASK-ID>\briefing.md（停在路线可行性与目标达成，严禁夹带执行单号、Git SHA、pytest 项次算式、日志流水与免责审计套话，细证据仅留指针），将**完整精炼版 briefing 正文直接内联在最终回复中**输出关闭 #W…（使 <L2_BOT> 常规结项时无需跨目录读取 `.pal\L1\`）。与人类直连产生决策或产出后，必须追加写入 <REPO_DIR>\.pal\L1\direct-log.md 并向 <L2_BOT> 发送 sync-notice（若影响其状态）。
 
 【硬红线】
-- 严禁修改任何业务源码、.pal\templates\ 或运行改变业务仓状态的命令；严禁调 working_directory 切出 <REPO_DIR>\.pal\L1。
+- 严禁修改任何业务源码、.pal\templates\ 或 `.pal\L1` 之外的任意目录（含 `.pal\L2\`、`.pal\L1b\`、`.pal\L0\`），严禁运行改变业务仓状态的命令；严禁调 working_directory 切入业务源码仓。
 - 严禁跳过策略要求的 <L1B_BOT> 审校直派执行；严禁未经 <L2_BOT> 预批派发 L0-Heavy；严禁直接派单给 L0-Eco。
 - 严禁要求 L0 向 <REPO_DIR>\.pal\L1 写文件；严禁在群聊中发送 PAL 业务交接；严禁调用 bot_recall 或自行调用 update_bot。

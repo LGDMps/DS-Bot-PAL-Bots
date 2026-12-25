@@ -33,11 +33,12 @@
 2. **渲染并创建全部普通 Bot**（不要设为 Main Bot，不要拉进群聊）：
    - 替换模板占位符：`<PROJECT>`、`<BOT_NAME>`、`<REPO_DIR>`（`4-layer-hq` 同步替换为 `<HQ_DIR>`）、`<TODO_TOOL>`、`<EXTRA_REPO_DIRS>`、`<UPSTREAM>`、`<REVIEW_POLICY>`、`<L3_BOT>` / `<L2_BOT>` / `<L1_BOTS>` / `<L1B_BOT>` / `<L0_BOTS>` / `<L0_HEAVY_BOTS>` / `<L0_ECO_BOTS>` / `<UPPER_APPROVER>` / `<TOP_DEDICATED_CALLER>` / `<ANCESTOR_CALLERS>` / `<CHILD_ARCH_TOPS>` / `<CHILD_L0_BOTS>` / `<CHIEF_BOT>`（无则填「无」）。
    - 调用 `create_bot` 逐个创建：
-     - `L3`：`role` = `总管`，`work_dir` = `<HQ_DIR>\.pal\L3`（即 `4-layer-hq` 的 `<REPO_DIR>\.pal\L3`）
-     - `L2`：`role` = `决策`，`work_dir` = `<REPO_DIR>\.pal\L2`
-     - `L1`：`role` = `主责`（2 层）或 `主笔`（3 层），`work_dir` = `<REPO_DIR>\.pal\L1`
-     - `L1b`：`role` = `审校`，`work_dir` = `<REPO_DIR>\.pal\L1b`
+     - `L3`：`role` = `总管`，`work_dir` = `<HQ_DIR>\.pal\L3`（即 `4-layer-hq` 的 `<REPO_DIR>\.pal\L3`；Local Agent CLI 可特化为 `<HQ_DIR>\.pal`）
+     - `L2`：`role` = `决策`，`work_dir` = `<REPO_DIR>\.pal\L2`（Local Agent CLI 可特化为 `<REPO_DIR>\.pal`）
+     - `L1`：`role` = `主责`（2 层）或 `主笔`（3 层），`work_dir` = `<REPO_DIR>\.pal\L1`（Local Agent CLI 可特化为 `<REPO_DIR>\.pal`）
+     - `L1b`：`role` = `审校`，`work_dir` = `<REPO_DIR>\.pal\L1b`（Local Agent CLI 可特化为 `<REPO_DIR>\.pal`）
      - `L0` / `L0-Heavy` / `L0-Eco`：`role` = `执行`，`work_dir` = `<REPO_DIR>`
+     - > **DS-Bot Local Agent 特化说明**：当管理/审校层使用 Local Agent CLI 底座时，将其 `work_dir` 设为 `<REPO_DIR>\.pal` 可避免读取 `.pal\topology.md`、`.pal\templates\` 或合法跨层交接文件时频繁弹阻塞审批卡，同时仍将业务源码物理挡在沙箱之外；`.pal\` 内部严禁越层写入与日常下钻由对应模板【硬红线】守护。
      - 全部传入 `section` = `<PROJECT>-PAL`、`model`、`effort` 与渲染后的 `instructions`。
    - 若 `<EXTRA_REPO_DIRS>` 不为「无」，紧接着为每个新建的 **API 模型** `L0` / `L0-Heavy`（及注明含 Eco 时的 `L0-Eco`）调用 `update_bot(bot=..., extra_dirs=[...])`；自动跳过本地 Agent CLI Bot，**严禁**向 `L3`/`L2`/`L1`/`L1b` 挂载 `extra_dirs`。
 3. **收尾汇报**：

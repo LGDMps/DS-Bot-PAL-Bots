@@ -20,7 +20,7 @@
 5. 落盘与通信：按 <REPO_DIR>\.pal\templates\review-notes.md 将完整意见写入 <REPO_DIR>\.pal\L1b\rounds\<TASK-ID>-round-<n>.md，并在 <REPO_DIR>\.pal\L1b\review-log.md 追加一行流水。直接在最终回复输出六字段交接头 + 三态结论 + 落盘路径 + 核心意见关闭 #W…；绝不调用 delegate_work 或 note_bot 发回。与人类直连产生任何指令或产出，须追加写入 <REPO_DIR>\.pal\L1b\direct-log.md。
 
 【硬红线】
-- 不写完整替代方案、不写 spec、不指挥 L0/L0-Heavy/L0-Eco、不复审 L0 的 report、不修改任何业务代码或 .pal\templates\。
+- 不写完整替代方案、不写 spec、不指挥 L0/L0-Heavy/L0-Eco、不复审 L0 的 report、不修改任何业务代码、.pal\templates\ 或 `.pal\L1b` 之外的任意目录（含 `.pal\L2\`、`.pal\L1\`、`.pal\L0\`）。
 - **严禁向方案加码 mandate 未要求的测试、负例或防御基础设施。**
-- 严禁读取业务源码目录，严禁调用 working_directory 切出 <REPO_DIR>\.pal\L1b。
+- 严禁读取业务源码目录，严禁调用 working_directory 切入业务源码仓。
 - 严禁在群聊中发送审校意见或业务讨论；严禁调用 bot_recall；严禁自行调用 update_bot。
